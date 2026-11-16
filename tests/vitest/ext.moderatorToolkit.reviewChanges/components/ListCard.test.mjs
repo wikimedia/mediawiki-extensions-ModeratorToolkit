@@ -1,5 +1,19 @@
-import { test, expect } from 'vitest';
+import { vi, afterEach, test, expect } from 'vitest';
 import { mount } from '@vue/test-utils';
+import { reactive } from 'vue';
+
+const preview = { open: vi.fn(), visitedIds: reactive( new Set() ) };
+vi.mock( '/resources/ext.moderatorToolkit.reviewChanges/composables/useDiffPreview.js', () => ( {
+	useDiffPreview: () => preview
+} ) );
+
+vi.mock( '/resources/ext.moderatorToolkit.reviewChanges/visualDiff.js', () => ( {
+	isSupported: vi.fn( () => true ),
+	canPreview: () => true,
+	createDiffElement: vi.fn()
+} ) );
+
+import { isSupported } from '/resources/ext.moderatorToolkit.reviewChanges/visualDiff.js';
 import ListCard from '/resources/ext.moderatorToolkit.reviewChanges/components/ListCard.vue';
 
 function hasVisited( wrapper ) {
@@ -24,6 +38,7 @@ test( 'gives the diff link an accessible name and shows the edit', () => {
 
 	const wrapper = mount( ListCard, {
 		props: {
+			id: 'recentchanges-0',
 			title: 'TestTitle',
 			newlen: 0,
 			// eslint-disable-next-line camelcase
@@ -51,6 +66,7 @@ test( 'renders appropriate message when edit is made today', () => {
 
 	const wrapper = mount( ListCard, {
 		props: {
+			id: 'recentchanges-0',
 			title: 'TestTitle',
 			newlen: 0,
 			// eslint-disable-next-line camelcase
@@ -73,6 +89,7 @@ test( 'renders timestamp without hours when edit is not made today', async () =>
 
 	const wrapper = mount( ListCard, {
 		props: {
+			id: 'recentchanges-0',
 			title: 'TestTitle',
 			newlen: 0,
 			// eslint-disable-next-line camelcase
@@ -92,6 +109,7 @@ test( 'renders timestamp without hours when edit is not made today', async () =>
 test( 'strips all html formatting from parsedcomment', () => {
 	const wrapper = mount( ListCard, {
 		props: {
+			id: 'recentchanges-0',
 			title: 'TestTitle',
 			newlen: 0,
 			// eslint-disable-next-line camelcase
@@ -111,6 +129,7 @@ test( 'strips all html formatting from parsedcomment', () => {
 test( 'sets visited on primary link click', async () => {
 	const wrapper = mount( ListCard, {
 		props: {
+			id: 'recentchanges-0',
 			title: 'TestTitle',
 			newlen: 0,
 			// eslint-disable-next-line camelcase
@@ -143,6 +162,7 @@ test( 'sets visited on primary link click', async () => {
 test( 'does not set visited on other link clicks', async () => {
 	const wrapper = mount( ListCard, {
 		props: {
+			id: 'recentchanges-0',
 			title: 'TestTitle',
 			newlen: 0,
 			// eslint-disable-next-line camelcase
@@ -176,6 +196,7 @@ test( 'does not set visited on other link clicks', async () => {
 test( 'title and username are not links on a narrow viewport', async () => {
 	const wrapper = mount( ListCard, {
 		props: {
+			id: 'recentchanges-0',
 			title: 'TestTitle',
 			newlen: 0,
 			// eslint-disable-next-line camelcase
@@ -207,6 +228,7 @@ test( 'user info card visible on a wide viewport', () => {
 
 	const wrapper = mount( ListCard, {
 		props: {
+			id: 'recentchanges-0',
 			title: 'TestTitle',
 			newlen: 0,
 			// eslint-disable-next-line camelcase
@@ -265,6 +287,7 @@ test( 'hides the major changes chip when the size delta is exactly 1000 bytes', 
 test( 'user info card hidden on a narrow viewport', () => {
 	const wrapper = mount( ListCard, {
 		props: {
+			id: 'recentchanges-0',
 			title: 'TestTitle',
 			newlen: 0,
 			// eslint-disable-next-line camelcase
@@ -295,6 +318,7 @@ test( 'shows the page description the feed item carries', () => {
 
 	const described = mount( ListCard, {
 		props: {
+			id: 'recentchanges-0',
 			title: 'TestTitle',
 			newlen: 0,
 			// eslint-disable-next-line camelcase
@@ -321,6 +345,7 @@ test( 'shows the page description the feed item carries', () => {
 test( 'leaves oldid out of the diff link for an item with no parent revision', () => {
 	const wrapper = mount( ListCard, {
 		props: {
+			id: 'recentchanges-0',
 			title: 'TestTitle',
 			newlen: 0,
 			oldlen: 0,
@@ -354,6 +379,7 @@ test( 'marks the diff link with the feed the item came from', () => {
 	] ) {
 		const wrapper = mount( ListCard, {
 			props: {
+				id: 'recentchanges-0',
 				title: 'TestTitle',
 				newlen: 0,
 				oldlen: 0,
@@ -384,6 +410,7 @@ test( 'marks the diff link with the feed the item came from', () => {
 function mountCard( props ) {
 	return mount( ListCard, {
 		props: Object.assign( {
+			id: 'recentchanges-0',
 			title: 'TestTitle',
 			newlen: 0,
 			oldlen: 0,
@@ -480,4 +507,87 @@ test( 'shows both flags on an edit that earns both', () => {
 	expect( chips[ 0 ].classes() ).toContain( 'cdx-info-chip--warning' );
 	expect( chips[ 1 ].text() )
 		.toContain( 'moderator-toolkit-review-changes-major-changes-label' );
+} );
+
+function mountPreviewCard( props = {} ) {
+	return mount( ListCard, {
+		props: Object.assign( {
+			id: 'recentchanges-20',
+			title: 'TestTitle',
+			newlen: 0,
+			// eslint-disable-next-line camelcase
+			old_revid: 19,
+			oldlen: 0,
+			revid: 20,
+			user: 'TestUser',
+			parsedcomment: 'TestComment',
+			timestamp: new Date().toISOString(),
+			tags: [],
+			feedorigin: 'recentchanges',
+			isNarrow: false
+		}, props ),
+		global: { stubs: { UserInfoButton: true } }
+	} );
+}
+
+function clickCard( wrapper, modifiers = {} ) {
+	const link = wrapper.find( '.personal-dashboard-feed__card__link' );
+	// Remove href for testing only, otherwise happy-dom will fetch
+	link.element.removeAttribute( 'href' );
+	return link.trigger( 'click', Object.assign( { button: 0 }, modifiers ) );
+}
+
+afterEach( () => {
+	preview.open.mockReset();
+	preview.visitedIds.clear();
+	isSupported.mockReturnValue( true );
+	mw.config.set( 'wgModeratorToolkitReviewChangesDiffPreview', false );
+} );
+
+test( 'opens the preview instead of the diff page where the preview is on', async () => {
+	mw.config.set( 'wgModeratorToolkitReviewChangesDiffPreview', true );
+	const wrapper = mountPreviewCard();
+
+	await clickCard( wrapper );
+
+	expect( preview.open ).toHaveBeenCalledWith( 'recentchanges-20' );
+} );
+
+test( 'keeps the diff page where the preview is off', async () => {
+	const wrapper = mountPreviewCard();
+
+	await clickCard( wrapper );
+
+	expect( preview.open ).not.toHaveBeenCalled();
+} );
+
+test( 'keeps the diff page on a wiki that cannot build a visual diff', async () => {
+	mw.config.set( 'wgModeratorToolkitReviewChangesDiffPreview', true );
+	isSupported.mockReturnValue( false );
+	const wrapper = mountPreviewCard();
+
+	await clickCard( wrapper );
+
+	expect( preview.open ).not.toHaveBeenCalled();
+} );
+
+test( 'leaves a modified click to open the full diff page in its own tab', async () => {
+	mw.config.set( 'wgModeratorToolkitReviewChangesDiffPreview', true );
+	const wrapper = mountPreviewCard();
+
+	await clickCard( wrapper, { ctrlKey: true } );
+
+	expect( preview.open ).not.toHaveBeenCalled();
+	// The link is still what it was, origin parameter and all.
+	expect( wrapper.vm.diffUrl ).toContain( 'origin=personaldashboard-recentchanges' );
+} );
+
+test( 'greys an edit the preview has shown, with no click on the card', async () => {
+	const wrapper = mountPreviewCard();
+	expect( wrapper.classes() ).not.toContain( 'personal-dashboard-feed__card--visited' );
+
+	preview.visitedIds.add( 'recentchanges-20' );
+	await wrapper.vm.$nextTick();
+
+	expect( wrapper.classes() ).toContain( 'personal-dashboard-feed__card--visited' );
 } );

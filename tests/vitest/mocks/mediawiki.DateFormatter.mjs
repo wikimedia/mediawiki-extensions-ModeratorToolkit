@@ -1,3 +1,13 @@
+export function formatDate( date ) {
+	const formattedDate = date.toLocaleDateString( 'en-us', { day: '2-digit', month: 'long', year: 'numeric' } );
+	const splitDate = formattedDate.split( ' ' );
+	return `${ splitDate[ 1 ] } ${ splitDate[ 0 ] } ${ splitDate[ 2 ] }`;
+}
+
+export function formatTime( date ) {
+	return date.toLocaleTimeString( 'en-us', { hour: 'numeric', minute: 'numeric' } );
+}
+
 export function formatRelativeTimeOrDate( date ) {
 	// Making "today's" date fixed because otherwise we will have flaky tests
 	const dateNow = new Date( 2026, 1, 1, 1, 0 );
@@ -12,4 +22,8 @@ export function formatRelativeTimeOrDate( date ) {
 	const value = Math.round( seconds / limits[ i ] );
 	// eslint-disable-next-line compat/compat
 	return new Intl.RelativeTimeFormat( 'en' ).format( value, units[ i ] );
+}
+
+export function formatTimeAndDate( date ) {
+	return `${ formatTime( date ) }, ${ formatDate( date ) }`;
 }

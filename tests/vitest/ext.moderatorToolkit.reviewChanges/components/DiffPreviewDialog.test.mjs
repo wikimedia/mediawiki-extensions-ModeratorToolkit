@@ -1,0 +1,343 @@
+import { vi, afterEach, beforeEach, test, expect } from 'vitest';
+import { mount, enableAutoUnmount } from '@vue/test-utils';
+import { computed, nextTick, reactive, ref } from 'vue';
+
+// The dialog reads its position in the queue, and never sets it except by
+// calling one of these.
+const preview = {
+	atEnd: ref( false ),
+	close: vi.fn(),
+	currentItem: ref( null ),
+	hasPrevious: computed( () => true ),
+	isAdvancing: ref( false ),
+	isOpen: computed( () => preview.currentItem.value !== null ),
+	next: vi.fn(),
+	open: vi.fn(),
+	previous: vi.fn(),
+	visitedIds: reactive( new Set() )
+};
+
+vi.mock( '/resources/ext.moderatorToolkit.reviewChanges/composables/useDiffPreview.js', () => ( {
+	useDiffPreview: () => preview
+} ) );
+
+vi.mock( '/resources/ext.moderatorToolkit.reviewChanges/components/DiffBody.vue', () => ( {
+	default: { name: 'DiffBody', props: [ 'item' ], template: '<div class="stub-diff-body"></div>' }
+} ) );
+
+import DiffPreviewDialog from '/resources/ext.moderatorToolkit.reviewChanges/components/DiffPreviewDialog.vue';
+
+const item = {
+	id: 'recentchanges-20',
+	title: 'TestTitle',
+	user: 'TestUser',
+	revid: 20,
+	// eslint-disable-next-line camelcase
+	old_revid: 19,
+	oldlen: 0,
+	newlen: 0,
+	parsedcomment: 'A <b>bold</b> summary',
+	timestamp: new Date( 2026, 1, 1, 3, 0 ).toISOString(),
+	oresscores: {},
+	feedorigin: 'recentchanges'
+};
+
+const TITLE = '.moderator-toolkit-review-changes__preview__title';
+
+// The dialog teleports to the body, so each one has to come back out again.
+enableAutoUnmount( afterEach );
+
+function mountDialog() {
+	return mount( DiffPreviewDialog, { attachTo: document.body } );
+}
+
+beforeEach( () => {
+	// The heading and the label of the dialog are checked against this text,
+	// rather than against the ⧼key⧽ stand-in.
+	mw.messages.set( 'moderator-toolkit-review-changes-preview-title', 'Difference: $1' );
+	preview.currentItem.value = item;
+	preview.atEnd.value = false;
+	preview.isAdvancing.value = false;
+	preview.close.mockReset();
+	preview.next.mockReset();
+	preview.previous.mockReset();
+	mw.config.set( 'wgModeratorToolkitReviewChangesHighRevertRiskThreshold', null );
+} );
+
+test( 'shows the edit and the metadata that goes with it', () => {
+	const wrapper = mountDialog();
+
+	// The page title is in the heading, as the parameter of its message, which
+	// the test stand-in does not substitute. See the heading tests below.
+	expect( wrapper.text() ).toContain( 'TestUser' );
+	// The summary is rendered as text, as it is on the card.
+	expect( wrapper.text() ).toContain( 'A bold summary' );
+	expect( wrapper.find( '.stub-diff-body' ).exists() ).toBe( true );
+} );
+
+test( 'shows nothing while no edit is open', () => {
+	preview.currentItem.value = null;
+
+	expect( mountDialog().find( '.stub-diff-body' ).exists() ).toBe( false );
+} );
+
+test( 'Next and Previous hand the step to the queue', async () => {
+	const wrapper = mountDialog();
+	const buttons = wrapper.findAll( '.moderator-toolkit-review-changes__preview__nav button' );
+
+	await buttons[ 0 ].trigger( 'click' );
+	await buttons[ 1 ].trigger( 'click' );
+
+	expect( preview.previous ).toHaveBeenCalledOnce();
+	expect( preview.next ).toHaveBeenCalledOnce();
+} );
+
+test( 'a progress bar stands in for Next while a further page loads', async () => {
+	preview.isAdvancing.value = true;
+	const wrapper = mountDialog();
+	await nextTick();
+
+	expect( wrapper.find( '.moderator-toolkit-review-changes__preview__nav .cdx-progress-bar' ).exists() )
+		.toBe( true );
+} );
+
+test( 'keeps the diff when Next runs out, and stops Next', async () => {
+	preview.atEnd.value = true;
+	const wrapper = mountDialog();
+	await nextTick();
+
+	// The reader stays on the edit they were reading.
+	expect( wrapper.find( '.stub-diff-body' ).exists() ).toBe( true );
+	expect( wrapper.text() )
+		.toContain( '⧼moderator-toolkit-review-changes-preview-end-title⧽' );
+
+	const next = wrapper.findAll( '.moderator-toolkit-review-changes__preview__nav button' )[ 1 ];
+	expect( next.attributes( 'disabled' ) ).toBeDefined();
+} );
+
+test( 'says so in a message the reader can dismiss, and offers a way out', async () => {
+	preview.atEnd.value = true;
+	const wrapper = mountDialog();
+	await nextTick();
+
+	const message = wrapper.getComponent( { name: 'CdxMessage' } );
+	expect( message.props( 'type' ) ).toBe( 'success' );
+	expect( message.props( 'allowUserDismiss' ) ).toBe( true );
+
+	// The canonical title makes the link, so the message holds its text; the
+	// button is built here because it closes the dialog rather than navigating.
+	const [ recentChanges, home ] = wrapper.vm.endBodyMessage.parameters;
+	expect( recentChanges ).toBe( 'Special:RecentChanges' );
+	expect( home.tagName ).toBe( 'BUTTON' );
+	expect( home.className )
+		.toBe( 'moderator-toolkit-review-changes__preview__end__close' );
+} );
+
+test( 'shows no message until Next has run out', () => {
+	expect( mountDialog().findComponent( { name: 'CdxMessage' } ).exists() ).toBe( false );
+} );
+
+test( 'the end message button closes the dialog', async () => {
+	preview.atEnd.value = true;
+	const wrapper = mountDialog();
+	await nextTick();
+
+	// The directive renders the message with innerHTML, so the button carries
+	// no listener and the click is caught on the message instead.
+	const button = document.createElement( 'button' );
+	button.className = 'moderator-toolkit-review-changes__preview__end__close';
+	wrapper.get( '.moderator-toolkit-review-changes__preview__end' )
+		.element.appendChild( button );
+	button.click();
+
+	expect( preview.close ).toHaveBeenCalledOnce();
+} );
+
+test( 'closing the dialog closes the preview', async () => {
+	const wrapper = mountDialog();
+
+	await wrapper.findComponent( { name: 'CdxDialog' } ).vm.$emit( 'update:open', false );
+
+	expect( preview.close ).toHaveBeenCalledOnce();
+} );
+
+test( 'flags the edit the same way the card does', async () => {
+	mw.config.set( 'wgModeratorToolkitReviewChangesHighRevertRiskThreshold', {
+		model: 'revertrisk', class: 'true', min: 0.8
+	} );
+	preview.currentItem.value = Object.assign( {}, item, {
+		oresscores: { revertrisk: { true: 0.9 } },
+		newlen: 3000
+	} );
+
+	const wrapper = mountDialog();
+	await nextTick();
+
+	expect( wrapper.text() )
+		.toContain( '⧼moderator-toolkit-review-changes-high-revert-risk-label⧽' );
+	expect( wrapper.text() )
+		.toContain( '⧼moderator-toolkit-review-changes-major-changes-label⧽' );
+} );
+
+test( 'puts the flags in the header, above the title', async () => {
+	preview.currentItem.value = Object.assign( {}, item, { newlen: 3000 } );
+
+	const wrapper = mountDialog();
+	await nextTick();
+
+	const titleGroup = wrapper.get( '.cdx-dialog__header__title-group' );
+	expect( titleGroup.element.firstElementChild.classList )
+		.toContain( 'moderator-toolkit-review-changes__preview__flags' );
+	expect( titleGroup.element.lastElementChild.matches( TITLE ) ).toBe( true );
+} );
+
+const CLAMPED = '.moderator-toolkit-review-changes__preview__summary__text--clamped';
+const ACCORDION = '.moderator-toolkit-review-changes__preview__summary__accordion';
+
+// jsdom lays nothing out, so the overflow the clamp would create is staged on
+// the element the dialog measures, and the dialog is moved on to a new edit so
+// it measures again.
+async function withOverflowingSummary( wrapper ) {
+	const summary = wrapper.get( CLAMPED );
+	Object.defineProperty( summary.element, 'scrollHeight', { value: 100, configurable: true } );
+	Object.defineProperty( summary.element, 'clientHeight', { value: 40, configurable: true } );
+
+	preview.currentItem.value = Object.assign( {}, item, { revid: 21 } );
+	// One tick renders the new edit, the next measures it, the third shows
+	// the disclosure that measurement asked for.
+	await nextTick();
+	await nextTick();
+	await nextTick();
+}
+
+test( 'leaves a summary that fits in its two lines as plain text', async () => {
+	const wrapper = mountDialog();
+	await nextTick();
+
+	expect( wrapper.find( ACCORDION ).exists() ).toBe( false );
+	expect( wrapper.find( CLAMPED ).exists() ).toBe( true );
+} );
+
+test( 'puts a summary too long for its two lines in a disclosure', async () => {
+	const wrapper = mountDialog();
+	await nextTick();
+
+	await withOverflowingSummary( wrapper );
+
+	const accordion = wrapper.get( ACCORDION );
+	// The summary is the disclosure's own label, so it carries no other one.
+	expect( accordion.text() ).toContain( 'A bold summary' );
+	expect( accordion.find( CLAMPED ).exists() ).toBe( true );
+} );
+
+test( 'unclamps the summary once the disclosure opens', async () => {
+	const wrapper = mountDialog();
+	await nextTick();
+
+	await withOverflowingSummary( wrapper );
+
+	await wrapper.getComponent( { name: 'CdxAccordion' } ).vm.$emit( 'toggle', true );
+	await nextTick();
+
+	expect( wrapper.find( CLAMPED ).exists() ).toBe( false );
+
+	await wrapper.getComponent( { name: 'CdxAccordion' } ).vm.$emit( 'toggle', false );
+	await nextTick();
+
+	expect( wrapper.find( CLAMPED ).exists() ).toBe( true );
+} );
+
+test( 'measures each edit again, so a short summary loses the disclosure', async () => {
+	const wrapper = mountDialog();
+	await nextTick();
+
+	await withOverflowingSummary( wrapper );
+	expect( wrapper.find( ACCORDION ).exists() ).toBe( true );
+
+	preview.currentItem.value = Object.assign( {}, item, { revid: 22 } );
+	await nextTick();
+	await nextTick();
+	await nextTick();
+
+	expect( wrapper.find( ACCORDION ).exists() ).toBe( false );
+} );
+
+test( 'sets the stand-in for a missing summary apart from a real one', async () => {
+	const MISSING = 'moderator-toolkit-review-changes__preview__summary__text--missing';
+
+	expect( mountDialog().find( '.' + MISSING ).exists() ).toBe( false );
+
+	preview.currentItem.value = Object.assign( {}, item, { parsedcomment: '' } );
+	const wrapper = mountDialog();
+
+	expect( wrapper.get( '.' + MISSING ).text() )
+		.toBe( '⧼moderator-toolkit-review-changes-list-card-no-comment-message⧽' );
+} );
+
+const TITLE_MESSAGE = 'moderator-toolkit-review-changes-preview-title';
+
+test( 'heads the dialog with the page it is a difference of', () => {
+	const msg = vi.spyOn( mw, 'msg' );
+	const wrapper = mountDialog();
+
+	expect( msg ).toHaveBeenCalledWith( TITLE_MESSAGE, 'TestTitle' );
+	// The stand-in mw.msg() substitutes no parameter, so only the fixed half
+	// shows here.
+	expect( wrapper.get( TITLE ).text() ).toContain( 'Difference' );
+	msg.mockRestore();
+} );
+
+test( 'gives the heading no link to the page', () => {
+	expect( mountDialog().get( TITLE ).find( 'a' ).exists() ).toBe( false );
+} );
+
+test( 'labels the dialog itself, which carries no heading element of its own', () => {
+	// Codex labels a dialog from the title prop once a header slot replaces its
+	// own header, so the prop has to stay. Not an exact match: mw.msg()
+	// substitutes the page title for real, but the test stand-in does not.
+	expect( mountDialog().get( '.cdx-dialog' ).attributes( 'aria-label' ) )
+		.toContain( 'Difference' );
+} );
+
+test( 'keeps the heading on the edit it shows once Next has run out', async () => {
+	preview.atEnd.value = true;
+	const wrapper = mountDialog();
+	await nextTick();
+
+	expect( wrapper.get( TITLE ).text() ).toContain( 'Difference' );
+} );
+
+test( 'the close button it rebuilds closes the preview', async () => {
+	const wrapper = mountDialog();
+
+	await wrapper.get( '.cdx-dialog__header__close-button' ).trigger( 'click' );
+
+	expect( preview.close ).toHaveBeenCalledOnce();
+} );
+
+test( 'shows the editor and the full time the edit was made', () => {
+	const meta = mountDialog().get( '.moderator-toolkit-review-changes__preview__meta' );
+
+	expect( meta.get( '.moderator-toolkit-review-changes__preview__meta__user' ).text() )
+		.toBe( 'TestUser' );
+	// The full timestamp, not the relative time the card shows.
+	expect( meta.get( '.moderator-toolkit-review-changes__preview__meta__time' ).text() )
+		.toBe( '3:00 AM, 01, February 2026' );
+} );
+
+test( 'steps through the queue with icon buttons that name themselves', () => {
+	const buttons = mountDialog()
+		.findAll( '.moderator-toolkit-review-changes__preview__nav button' );
+
+	// No visible text, so each one carries its name for a screen reader.
+	expect( buttons[ 0 ].text() ).toBe( '' );
+	expect( buttons[ 1 ].text() ).toBe( '' );
+	expect( buttons[ 0 ].attributes( 'aria-label' ) )
+		.toBe( '⧼moderator-toolkit-review-changes-preview-previous⧽' );
+	expect( buttons[ 1 ].attributes( 'aria-label' ) )
+		.toBe( '⧼moderator-toolkit-review-changes-preview-next⧽' );
+
+	// Codex finds the icon-only button from its slot contents.
+	expect( buttons[ 0 ].classes() ).toContain( 'cdx-button--icon-only' );
+	expect( buttons[ 1 ].classes() ).toContain( 'cdx-button--icon-only' );
+} );

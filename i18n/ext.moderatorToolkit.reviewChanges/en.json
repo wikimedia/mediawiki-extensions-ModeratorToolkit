@@ -18,5 +18,16 @@
 	"moderator-toolkit-review-changes-personalization-title": "Personalize Review changes",
 	"moderator-toolkit-review-changes-personalization-description": "Suggests relevant changes based on your editing activity. [https://www.mediawiki.org/wiki/Home/Recommendations#Review_Changes Learn more]",
 	"moderator-toolkit-review-changes-show-more-aria-label": "Show more changes to review",
-	"moderator-toolkit-review-changes-show-less-aria-label": "Show fewer changes to review"
+	"moderator-toolkit-review-changes-show-less-aria-label": "Show fewer changes to review",
+	"moderator-toolkit-review-changes-preview-previous": "Previous change",
+	"moderator-toolkit-review-changes-preview-next": "Next change",
+	"moderator-toolkit-review-changes-preview-close": "Close",
+	"moderator-toolkit-review-changes-preview-loading": "Loading",
+	"moderator-toolkit-review-changes-preview-full-diff": "View the full difference",
+	"moderator-toolkit-review-changes-preview-unavailable": "A preview is not available for this change.",
+	"moderator-toolkit-review-changes-preview-error": "This change could not be previewed.",
+	"moderator-toolkit-review-changes-preview-end-title": "No further changes.",
+	"moderator-toolkit-review-changes-preview-end-body": "Check back later for new changes, explore all [[$1|recent changes]], or return to $2.",
+	"moderator-toolkit-review-changes-preview-end-home": "Home",
+	"moderator-toolkit-review-changes-preview-title": "Difference: $1"
 }

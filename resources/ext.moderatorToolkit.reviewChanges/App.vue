@@ -17,6 +17,13 @@
 	</feed-panel>
 
 	<!--
+		Only built where the preview is on for this page load. The dialog
+		teleports itself to the body, so it is not carried into the module
+		dialog or the focused frame with the rest of the island.
+	-->
+	<diff-preview-dialog v-if="previewEnabled"></diff-preview-dialog>
+
+	<!--
 		The menu button belongs in the module header, which the server renders.
 		The header slot is the client's mount point there. This teleport nests
 		inside the island's own teleport, and follows the body into the dialog or
@@ -57,7 +64,10 @@ const {
 	ModuleHeaderMenu
 } = require( 'ext.personalDashboard.common' );
 const { useReviewChangesFeed } = require( './composables/useReviewChangesFeed.js' );
+const { useDiffPreview } = require( './composables/useDiffPreview.js' );
+const { isPreviewEnabled } = require( './utils.js' );
 const AboutPanel = require( './components/AboutPanel.vue' );
+const DiffPreviewDialog = require( './components/DiffPreviewDialog.vue' );
 const ListCard = require( './components/ListCard.vue' );
 const PersonalizationPanel = require( './components/PersonalizationPanel.vue' );
 const { cdxIconConfigure } = require( './icons.json' );
@@ -65,6 +75,7 @@ const { cdxIconConfigure } = require( './icons.json' );
 module.exports = defineComponent( {
 	components: {
 		AboutPanel,
+		DiffPreviewDialog,
 		FeedPanel,
 		ListCard,
 		ModuleHeaderMenu,
@@ -94,12 +105,15 @@ module.exports = defineComponent( {
 	},
 	setup() {
 		const { feedState, load, loadMore } = useReviewChangesFeed();
+		const { attachRouter } = useDiffPreview();
 
 		// Which panel the menu has opened, or null for none. One value rather
 		// than a flag each: the menu opens one panel at a time.
 		const openPanel = ref( null );
 
 		return {
+			attachRouter,
+			previewEnabled: isPreviewEnabled(),
 			feedState,
 			load,
 			loadMore,
@@ -131,6 +145,13 @@ module.exports = defineComponent( {
 	},
 	mounted() {
 		this.load( FULL_LIMIT );
+
+		// The preview puts the open edit in the URL hash, so it needs the
+		// dashboard's router. There is none where the module renders outside
+		// the dashboard app, and the preview then keeps its state in memory.
+		if ( this.previewEnabled && this.$router ) {
+			this.attachRouter( this.$router );
+		}
 	}
 } );
 </script>

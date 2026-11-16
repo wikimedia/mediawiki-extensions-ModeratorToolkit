@@ -5,8 +5,10 @@
 		open-in-new-tab
 		mark-visited
 		overlay-link
+		:visited="isVisited"
 		:aria-label="diffLinkAriaLabel"
 		:data-feedorigin="feedorigin"
+		@activate="onActivate"
 	>
 		<template #header>
 			<span
@@ -101,15 +103,18 @@
 const { defineComponent, defineAsyncComponent } = require( 'vue' );
 const { CdxIcon, CdxInfoChip } = require( '../codex.js' );
 const { FeedCard, utils } = require( 'ext.personalDashboard.common' );
-const { formatTimestamp, stripMarkup } = utils;
+const { formatTimestamp, isPlainClick, stripMarkup } = utils;
 const { instrumentCards } = require( '../instrumentation.js' );
 const { cdxIconNotice, cdxIconUserAvatar, cdxIconUserTemporary } = require( '../icons.json' );
-const MAJOR_CHANGE_DELTA = 1000;
-// Start of the origin parameter that the diff link carries. The diff page reads
-// the parameter for the diff-health-metrics instrument, to record that the
-// reader came from the dashboard and from which feed (T421397). See
-// ext.wikimediaEvents.diff, which keeps a known set of values and drops the rest.
-const ORIGIN_PREFIX = 'personaldashboard-';
+// Aliased, because each one backs a computed of the same name below.
+const {
+	diffUrl: toDiffUrl,
+	isHighRevertRisk: hasHighRevertRisk,
+	isMajorChange: hasMajorChange,
+	isPreviewEnabled
+} = require( '../utils.js' );
+const { isSupported } = require( '../visualDiff.js' );
+const { useDiffPreview } = require( '../composables/useDiffPreview.js' );
 
 module.exports = defineComponent( {
 	name: 'ListCard',
@@ -131,6 +136,8 @@ module.exports = defineComponent( {
 	// endpoint gains would need stripping at the call site.
 	inheritAttrs: false,
 	props: {
+		// The feed id of this item, which the preview opens by.
+		id: { type: String, required: true },
 		title: { type: String, required: true },
 		// eslint-disable-next-line camelcase, vue/prop-name-casing
 		old_revid: { type: Number, default: null },
@@ -146,20 +153,21 @@ module.exports = defineComponent( {
 		isNarrow: { type: Boolean, default: false }
 	},
 	setup() {
+		const { open, visitedIds } = useDiffPreview();
+
 		return {
+			openPreview: open,
+			visitedIds,
 			showUserInfoCard: mw.user.options.get( 'checkuser-userinfocard-enable' ),
 			noEditSummaryText: mw.msg( 'moderator-toolkit-review-changes-list-card-no-comment-message' )
 		};
 	},
 	computed: {
 		diffUrl() {
-			const params = { diff: this.revid };
-			// The endpoint declares it nullable.
-			if ( this.old_revid !== null ) {
-				params.oldid = this.old_revid;
-			}
-			params.origin = ORIGIN_PREFIX + this.feedorigin;
-			return new mw.Title( this.title ).getUrl( params );
+			return toDiffUrl( this.$props );
+		},
+		isVisited() {
+			return this.visitedIds.has( this.id );
 		},
 		diffLinkAriaLabel() {
 			return mw.msg( 'moderator-toolkit-review-changes-list-card-aria-label', this.title );
@@ -182,19 +190,10 @@ module.exports = defineComponent( {
 				cdxIconUserAvatar;
 		},
 		isMajorChange() {
-			return Math.abs( this.newlen - this.oldlen ) > MAJOR_CHANGE_DELTA;
+			return hasMajorChange( this.$props );
 		},
-		// The wiki's own threshold, resolved server-side. Absent where the wiki
-		// configured none, and then the card makes no check.
 		isHighRevertRisk() {
-			const threshold = mw.config.get( 'wgModeratorToolkitReviewChangesHighRevertRiskThreshold' );
-			if ( !threshold ) {
-				return false;
-			}
-
-			const score = ( this.oresscores[ threshold.model ] || {} )[ threshold.class ];
-
-			return typeof score === 'number' && score >= threshold.min;
+			return hasHighRevertRisk( this.$props );
 		},
 		flags() {
 			const flags = [];
@@ -219,6 +218,31 @@ module.exports = defineComponent( {
 			}
 
 			return flags;
+		}
+	},
+	methods: {
+		/**
+		 * Open the preview rather than the diff page, where the preview is on
+		 * for this page load and this wiki can build a visual diff.
+		 *
+		 * The link itself is untouched: a modified or middle click still opens
+		 * the full diff page, with the origin parameter the diff-health
+		 * instrument reads, and the card stays focusable for the feed's own
+		 * keyboard handling.
+		 *
+		 * @param {MouseEvent} event
+		 */
+		onActivate( event ) {
+			if (
+				!isPreviewEnabled() ||
+				!isSupported() ||
+				!isPlainClick( event )
+			) {
+				return;
+			}
+
+			event.preventDefault();
+			this.openPreview( this.id );
 		}
 	},
 	mounted() {

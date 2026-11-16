@@ -8,13 +8,15 @@ use MediaWiki\Context\IContextSource;
 use MediaWiki\Extension\ModeratorToolkit\Modules\ReviewChanges;
 use MediaWiki\Extension\PersonalDashboard\Feed\IRevisionScoreLookup;
 use MediaWiki\Message\Message;
+use MediaWiki\Request\FauxRequest;
 use MediaWikiUnitTestCase;
 use Wikimedia\TestingAccessWrapper;
 
 /**
  * The module builds no feed of its own; the client reads it from the
  * endpoint. All it hands the client is the wiki's high-risk threshold,
- * which the card needs to decide whether to flag an edit.
+ * which the card needs to decide whether to flag an edit, and whether the diff
+ * preview is on for this page load.
  *
  * Deliberately free of any ORES type, so it runs where ORES is not installed —
  * which includes CI, since ModeratorToolkit does not require it.
@@ -23,11 +25,12 @@ use Wikimedia\TestingAccessWrapper;
  */
 class ReviewChangesTest extends MediaWikiUnitTestCase {
 
-	private function newModule( ?array $threshold ): ReviewChanges {
+	private function newModule( ?array $threshold, array $query = [] ): ReviewChanges {
 		$scoreLookup = $this->createMock( IRevisionScoreLookup::class );
 		$scoreLookup->method( 'getHighRiskThreshold' )->willReturn( $threshold );
 
 		$context = $this->createMock( IContextSource::class );
+		$context->method( 'getRequest' )->willReturn( new FauxRequest( $query ) );
 		$context->method( 'msg' )->willReturnCallback( function ( $key ) {
 			$message = $this->createMock( Message::class );
 			$message->method( 'text' )->willReturn( 'text-' . $key );
@@ -46,17 +49,38 @@ class ReviewChangesTest extends MediaWikiUnitTestCase {
 		];
 
 		$this->assertSame(
-			[ 'wgModeratorToolkitReviewChangesHighRevertRiskThreshold' => $threshold ],
-			$this->newModule( $threshold )->getJsConfigVars()
+			$threshold,
+			$this->newModule( $threshold )->getJsConfigVars()['wgModeratorToolkitReviewChangesHighRevertRiskThreshold']
 		);
 	}
 
 	public function testSaysNothingWhereTheWikiConfiguredNoThreshold() {
 		// The card reads this as "make no check", rather than flagging nothing
 		// because every score fell below an invented default.
-		$this->assertSame(
-			[ 'wgModeratorToolkitReviewChangesHighRevertRiskThreshold' => null ],
-			$this->newModule( null )->getJsConfigVars()
+		$this->assertNull(
+			$this->newModule( null )->getJsConfigVars()['wgModeratorToolkitReviewChangesHighRevertRiskThreshold']
+		);
+	}
+
+	public function testKeepsTheDiffPreviewOffWithoutItsRequestParameter() {
+		$this->assertFalse(
+			$this->newModule( null )->getJsConfigVars()['wgModeratorToolkitReviewChangesDiffPreview']
+		);
+	}
+
+	public function testTurnsTheDiffPreviewOnFromTheRequest() {
+		// The preview is not ready for every reader, so it is only on where
+		// the URL asks for it.
+		$this->assertTrue(
+			$this->newModule( null, [ 'diffpreview' => '1' ] )
+				->getJsConfigVars()['wgModeratorToolkitReviewChangesDiffPreview']
+		);
+	}
+
+	public function testReadsTheDiffPreviewParameterAsABoolean() {
+		$this->assertFalse(
+			$this->newModule( null, [ 'diffpreview' => '0' ] )
+				->getJsConfigVars()['wgModeratorToolkitReviewChangesDiffPreview']
 		);
 	}
 

@@ -32,12 +32,19 @@ class ReviewChanges extends BaseModule {
 	 * reaches it. Wiki-wide configuration rather than anything about the
 	 * viewer, so it travels in the page instead of the per-viewer feed.
 	 *
+	 * The diff preview rides along with it. The preview is not ready for every
+	 * reader, so a `diffpreview` request parameter turns it on. The server
+	 * resolves the parameter and the client trusts the result, as it does for
+	 * the `pdo` module-group override, so the two cannot disagree.
+	 *
 	 * @inheritDoc
 	 */
 	public function getJsConfigVars(): array {
 		return [
 			'wgModeratorToolkitReviewChangesHighRevertRiskThreshold' =>
 				$this->scoreLookup->getHighRiskThreshold(),
+			'wgModeratorToolkitReviewChangesDiffPreview' =>
+				$this->getContext()->getRequest()->getBool( 'diffpreview' ),
 		];
 	}
 
