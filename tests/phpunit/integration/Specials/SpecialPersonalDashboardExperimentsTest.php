@@ -78,7 +78,7 @@ class SpecialPersonalDashboardExperimentsTest extends MediaWikiIntegrationTestCa
 
 	private function experimentManagerAssigning( string $variant ): ExperimentManagerInterface {
 		$experiment = $this->createMock( ExperimentInterface::class );
-		$experiment->method( 'sendExposure' );
+		$experiment->expects( $this->once() )->method( 'sendExposure' );
 		$experiment->method( 'getAssignedGroup' )->willReturn( $variant );
 
 		$experimentManager = $this->createMock( ExperimentManagerInterface::class );
@@ -100,7 +100,6 @@ class SpecialPersonalDashboardExperimentsTest extends MediaWikiIntegrationTestCa
 		$sp->getModuleGroups();
 
 		$this->assertSame( 'review-changes-home', $sp->resolvedModuleGroupName );
-		$this->assertSame( [ 'review-changes-home' => 'treatment' ], $sp->resolvedExperimentVariants );
 	}
 
 	public function testGetModuleGroupsRecordsDefaultNameWithNoExperimentManager() {
@@ -112,16 +111,15 @@ class SpecialPersonalDashboardExperimentsTest extends MediaWikiIntegrationTestCa
 		$sp->getModuleGroups();
 
 		$this->assertSame( 'moderators', $sp->resolvedModuleGroupName );
-		$this->assertSame( [], $sp->resolvedExperimentVariants );
 	}
 
 	/**
 	 * A non-overriding assignment (conventionally 'control') never touches
 	 * the module group, so the user falls through to the baseline exactly
-	 * like an unenrolled user, but is still recorded as exposed and tagged --
-	 * that's how analysis tells an enrolled control apart from unenrolled.
+	 * like an unenrolled user, but is still exposed -- that's how analysis
+	 * tells an enrolled control apart from unenrolled.
 	 */
-	public function testEnrolledInControlResolvesBaselineAndRecordsVariant() {
+	public function testEnrolledInControlResolvesBaselineAndSendsExposure() {
 		$scope = ExtensionRegistry::getInstance()->setAttributeForTest(
 			'PersonalDashboardModuleGroups', self::REGISTRY );
 
@@ -131,7 +129,6 @@ class SpecialPersonalDashboardExperimentsTest extends MediaWikiIntegrationTestCa
 		$sp->getModuleGroups();
 
 		$this->assertSame( 'moderators', $sp->resolvedModuleGroupName );
-		$this->assertSame( [ 'review-changes-home' => 'control' ], $sp->resolvedExperimentVariants );
 	}
 
 	public function testPdoUrlParamResolvesModuleGroup() {
@@ -220,7 +217,6 @@ class SpecialPersonalDashboardExperimentsTest extends MediaWikiIntegrationTestCa
 
 		$this->assertSame( 'review-changes-home', $sp->resolvedModuleGroupName );
 		$this->assertTrue( $sp->pdoOverrideActive );
-		$this->assertSame( [], $sp->resolvedExperimentVariants );
 	}
 
 	public function testPdoOverrideActiveFlagSetWhenPdoResolves() {

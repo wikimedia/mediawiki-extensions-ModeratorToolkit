@@ -11,6 +11,6 @@ import * as utils from '/resources/ext.personalDashboard.common/utils.js';
 
 export { utils };
 
-// PersonalDashboard tests the tagging itself. The CI copy of PersonalDashboard
+// PersonalDashboard tests the wrapper itself. The CI copy of PersonalDashboard
 // can be older than this repository, so the mock does not import it.
-export const withExperimentTagging = ( instrument ) => instrument;
+export const withDashboardContext = ( instrument ) => instrument;

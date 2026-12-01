@@ -51,8 +51,8 @@ class ExperimentsTest extends MediaWikiUnitTestCase {
 		}
 	}
 
-	public function testTagOnlyEntryIsLegal() {
-		$manifest = Experiments::all() + [ 'tag-only-example' => [] ];
-		$this->assertSame( [], $manifest[ 'tag-only-example' ] );
+	public function testExposureOnlyEntryIsLegal() {
+		$manifest = Experiments::all() + [ 'exposure-only-example' => [] ];
+		$this->assertSame( [], $manifest[ 'exposure-only-example' ] );
 	}
 }

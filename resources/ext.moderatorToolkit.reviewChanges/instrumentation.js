@@ -1,4 +1,4 @@
-const { withExperimentTagging } = require( 'ext.personalDashboard.common' );
+const { withDashboardContext } = require( 'ext.personalDashboard.common' );
 
 const CARD_SELECTOR = '.moderator-toolkit-review-changes__card';
 
@@ -31,7 +31,7 @@ function loadInstrument() {
 	if ( !loading ) {
 		loading = mw.loader.using( 'ext.wikimediaEvents.testKitchen' ).then( ( require ) => {
 			const { ClickThroughRateInstrument } = require( 'ext.wikimediaEvents.testKitchen' );
-			const instrument = withExperimentTagging( mw.testKitchen.getInstrument(
+			const instrument = withDashboardContext( mw.testKitchen.getInstrument(
 				'personal-dashboard-health-metrics'
 			) );
 			return { ClickThroughRateInstrument, instrument };
