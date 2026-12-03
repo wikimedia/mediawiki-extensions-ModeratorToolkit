@@ -2,9 +2,12 @@
 	"@metadata": {
 		"authors": [
 			"Cobija",
+			"Leo",
 			"Rapsar"
 		]
 	},
 	"moderator-toolkit-active-discussions-title": "Etkin tartışmalar",
-	"moderator-toolkit-active-discussions-fetch-error": "Etkin tartışma bulunamadı"
+	"moderator-toolkit-active-discussions-latest-comment": "Son yorum:",
+	"moderator-toolkit-active-discussions-fetch-error": "Etkin tartışma bulunamadı",
+	"moderator-toolkit-active-discussions-show-more-aria-label": "Daha fazla aktif tartışma göster"
 }

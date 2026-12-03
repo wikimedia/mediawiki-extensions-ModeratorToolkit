@@ -3,12 +3,18 @@
 		"authors": [
 			"Anerka",
 			"Hedda",
+			"Leo",
 			"Rapsar",
 			"Samwalton9 (WMF)"
 		]
 	},
 	"moderator-toolkit-review-changes-header": "Değişiklikleri gözden geçir",
-	"moderator-toolkit-review-changes-subheader-info": "Vikipedi’nin güvenilirliğine katkıda bulunun.",
+	"moderator-toolkit-review-changes-subheader-info": "Bu değişiklikler diğer kullanıcılar tarafından yapıldı. Bunları gözden geçirerek gelişmelerden haberdar olun ve Vikipedi'nin kalitesinin korunmasına yardımcı olun.",
 	"moderator-toolkit-review-changes-footer-preamble": "[{{fullurl:Special:RecentChanges|revertrisklanguageagnostic=all}} Son değişiklikler sayfasında] daha fazla değişiklik görüntüle.",
-	"moderator-toolkit-review-changes-list-card-no-comment-message": "Değişiklik özeti yok"
+	"moderator-toolkit-review-changes-list-card-no-comment-message": "Değişiklik özeti yok",
+	"moderator-toolkit-review-changes-high-revert-risk-label": "Yüksek geri alınma riski",
+	"moderator-toolkit-review-changes-menu-personalization": "Kişiselleştirme",
+	"moderator-toolkit-review-changes-menu-about": "Değişiklikleri gözden geçirme hakkında",
+	"moderator-toolkit-review-changes-personalization-title": "Değişiklikleri gözden geçirip kişiselleştirin",
+	"moderator-toolkit-review-changes-personalization-description": "Düzenleme etkinliğinize dayalı olarak ilgili değişiklikler önerir. [https://www.mediawiki.org/wiki/Home/Recommendations#Review_Changes Daha fazla bilgi edinin]"
 }
