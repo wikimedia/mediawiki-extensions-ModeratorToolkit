@@ -1,0 +1,13 @@
+{
+	"@metadata": {
+		"authors": [
+			"Vajotwo"
+		]
+	},
+	"moderator-toolkit-active-discussions-title": "Discusion atìe",
+	"moderator-toolkit-active-discussions-latest-comment": "Ùltemo comento:",
+	"moderator-toolkit-active-discussions-fetch-error": "Nissuna discusion atìa catà",
+	"moderator-toolkit-active-discussions-in-topic": "$1, in $2",
+	"moderator-toolkit-active-discussions-show-more-aria-label": "Mostra pì discusion atìe",
+	"moderator-toolkit-active-discussions-show-less-aria-label": "Mostra manco discusion atìe"
+}

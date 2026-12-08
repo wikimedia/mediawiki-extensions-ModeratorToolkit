@@ -1,0 +1,22 @@
+{
+	"@metadata": {
+		"authors": [
+			"Vajotwo"
+		]
+	},
+	"moderator-toolkit-review-changes-header": "Revixa i canbiamenti",
+	"moderator-toolkit-review-changes-subheader-info": "Sti canbiamenti i xe stà fati da altra utensa. Resta ajornà e juta a mantèner ła cuałità de Wikipedia revixandoli.",
+	"moderator-toolkit-review-changes-footer-preamble": "Varda altri canbiamenti inte ła [{{fullurl:Special:RecentChanges|revertrisklanguageagnostic=all}} pàjina dei ùltemi canbiamenti]",
+	"moderator-toolkit-review-changes-list-card-aria-label": "Verzi el confronto par $1",
+	"moderator-toolkit-review-changes-list-card-no-comment-message": "Sensa riassunto del canbiamento",
+	"moderator-toolkit-review-changes-empty": "Nissun canbiamento catà",
+	"moderator-toolkit-review-changes-major-changes-label": "Canbiamenti majori",
+	"moderator-toolkit-review-changes-high-revert-risk-label": "Risco alto de anułasion",
+	"moderator-toolkit-review-changes-menu-button-label": "Altre opsion par Revixa i canbiamenti",
+	"moderator-toolkit-review-changes-menu-personalization": "Personałizasion",
+	"moderator-toolkit-review-changes-menu-about": "Informasion su Revixa i canbiamenti",
+	"moderator-toolkit-review-changes-personalization-title": "Personałiza Revixa i canbiamenti",
+	"moderator-toolkit-review-changes-personalization-description": "El conseja canbiamenti pertinenti in baze a ła to atività de contribusion. [https://www.mediawiki.org/wiki/Home/Recommendations#Review_Changes Sàghene de pì]",
+	"moderator-toolkit-review-changes-show-more-aria-label": "Mostra pì canbiamenti da revixar",
+	"moderator-toolkit-review-changes-show-less-aria-label": "Mostra manco canbiamenti da revixar"
+}
