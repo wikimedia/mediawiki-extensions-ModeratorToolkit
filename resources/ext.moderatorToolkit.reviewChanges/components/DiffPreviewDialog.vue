@@ -108,36 +108,126 @@
 
 				<p v-i18n-html="endBodyMessage"></p>
 			</cdx-message>
+
+			<!--
+				What became of the last undo. Held at the foot like the end message.
+				The one that only informs has no dismiss button, as in the designs:
+				nothing in it needs a second look.
+			-->
+			<cdx-message
+				v-if="notice"
+				class="moderator-toolkit-review-changes__preview__notice"
+				:type="noticeType"
+				:allow-user-dismiss="notice.type !== 'already-undone'"
+				fade-in
+				@user-dismissed="dismissNotice"
+			>
+				<p
+					v-if="notice.type === 'cannot-undo'"
+					v-i18n-html="cannotUndoMessage"
+				></p>
+
+				<template v-else>
+					{{ noticeText }}
+				</template>
+			</cdx-message>
 		</template>
 
 		<template #footer>
-			<div class="moderator-toolkit-review-changes__preview__nav">
-				<!--
-					An icon alone, thus each button needs an accessible name. Codex
-					finds the icon-only button for itself and warns without one.
-				-->
-				<cdx-button
-					:aria-label="previousLabel"
-					:disabled="!hasPrevious"
-					@click="previous"
-				>
-					<cdx-icon :icon="cdxIconPrevious"></cdx-icon>
-				</cdx-button>
+			<!--
+				The reason replaces the footer while it is written, as in the
+				designs. The dialog closes on the keyup of Escape, thus Escape
+				stops here, and leaves the undo only.
+			-->
+			<div
+				v-if="isConfirming"
+				class="moderator-toolkit-review-changes__preview__undo"
+				@keyup.esc.stop="cancelUndo"
+			>
+				<h3 class="moderator-toolkit-review-changes__preview__undo__title">
+					{{ undoTitleLabel }}
+				</h3>
+
+				<p class="moderator-toolkit-review-changes__preview__undo__description">
+					{{ undoDescriptionLabel }}
+				</p>
+
+				<cdx-text-input
+					ref="reasonInput"
+					v-model="reason"
+					:placeholder="undoPlaceholder"
+					:aria-label="undoInputLabel"
+					:disabled="isSubmitting"
+					@keydown.enter="onReasonEnter"
+				></cdx-text-input>
+
+				<div class="moderator-toolkit-review-changes__preview__undo__actions">
+					<cdx-button
+						:disabled="isSubmitting"
+						@click="cancelUndo"
+					>
+						{{ cancelLabel }}
+					</cdx-button>
+
+					<cdx-button
+						action="progressive"
+						:disabled="isSubmitting"
+						@click="confirmUndo"
+					>
+						{{ undoLabel }}
+					</cdx-button>
+				</div>
 
 				<cdx-progress-bar
-					v-if="isAdvancing"
+					v-if="isSubmitting"
+					class="moderator-toolkit-review-changes__preview__undo__progress"
 					inline
-					:aria-label="loadingMoreLabel"
+					:aria-label="savingLabel"
 				></cdx-progress-bar>
+			</div>
 
-				<cdx-button
-					v-else
-					:aria-label="nextLabel"
-					:disabled="atEnd"
-					@click="next"
-				>
-					<cdx-icon :icon="cdxIconNext"></cdx-icon>
-				</cdx-button>
+			<div
+				v-else
+				class="moderator-toolkit-review-changes__preview__bar"
+			>
+				<div class="moderator-toolkit-review-changes__preview__actions">
+					<cdx-button
+						ref="undoButton"
+						@click="startUndo"
+					>
+						<cdx-icon :icon="cdxIconEditUndo"></cdx-icon>
+						{{ undoLabel }}
+					</cdx-button>
+				</div>
+
+				<div class="moderator-toolkit-review-changes__preview__nav">
+					<!--
+						An icon alone, thus each button needs an accessible name. Codex
+						finds the icon-only button for itself and warns without one.
+					-->
+					<cdx-button
+						:aria-label="previousLabel"
+						:disabled="!hasPrevious"
+						@click="previous"
+					>
+						<cdx-icon :icon="cdxIconPrevious"></cdx-icon>
+					</cdx-button>
+
+					<cdx-progress-bar
+						v-if="isAdvancing"
+						inline
+						:aria-label="loadingMoreLabel"
+					></cdx-progress-bar>
+
+					<cdx-button
+						v-else
+						:aria-label="nextLabel"
+						:disabled="atEnd"
+						@click="next"
+					>
+						<cdx-icon :icon="cdxIconNext"></cdx-icon>
+					</cdx-button>
+				</div>
 			</div>
 		</template>
 	</cdx-dialog>
@@ -152,7 +242,8 @@ const {
 	CdxIcon,
 	CdxInfoChip,
 	CdxMessage,
-	CdxProgressBar
+	CdxProgressBar,
+	CdxTextInput
 } = require( '../codex.js' );
 const { utils: commonUtils } = require( 'ext.personalDashboard.common' );
 const { stripMarkup } = commonUtils;
@@ -160,9 +251,11 @@ const { stripMarkup } = commonUtils;
 const { formatTimeAndDate } = require( 'mediawiki.DateFormatter' );
 const { isHighRevertRisk, isMajorChange } = require( '../utils.js' );
 const { useDiffPreview } = require( '../composables/useDiffPreview.js' );
+const { historyUrl, useUndo } = require( '../composables/useUndo.js' );
 const DiffBody = require( './DiffBody.vue' );
 const {
 	cdxIconClose,
+	cdxIconEditUndo,
 	cdxIconNext,
 	cdxIconNotice,
 	cdxIconPrevious
@@ -192,6 +285,7 @@ module.exports = defineComponent( {
 		CdxInfoChip,
 		CdxMessage,
 		CdxProgressBar,
+		CdxTextInput,
 		DiffBody
 	},
 	setup() {
@@ -206,8 +300,28 @@ module.exports = defineComponent( {
 			previous
 		} = useDiffPreview();
 
+		const {
+			cancel: cancelUndo,
+			confirm: confirmUndo,
+			dismissNotice,
+			isConfirming,
+			isSubmitting,
+			notice,
+			reason,
+			start: startUndo
+		} = useUndo( currentItem );
+
 		return {
 			atEnd,
+			cancelUndo,
+			confirmUndo,
+			dismissNotice,
+			isConfirming,
+			isSubmitting,
+			notice,
+			reason,
+			startUndo,
+			cdxIconEditUndo,
 			close,
 			hasPrevious,
 			isAdvancing,
@@ -222,9 +336,16 @@ module.exports = defineComponent( {
 			closeLabel: mw.msg( 'moderator-toolkit-review-changes-preview-close' ),
 			endTitle: mw.msg( 'moderator-toolkit-review-changes-preview-end-title' ),
 			homeLabel: mw.msg( 'moderator-toolkit-review-changes-preview-end-home' ),
+			savingLabel: mw.msg( 'moderator-toolkit-review-changes-undo-saving' ),
 			loadingMoreLabel: mw.msg( 'moderator-toolkit-review-changes-preview-loading' ),
 			missingCommentMessage: mw.msg( 'moderator-toolkit-review-changes-list-card-no-comment-message' ),
-			nextLabel: mw.msg( 'moderator-toolkit-review-changes-preview-next' )
+			nextLabel: mw.msg( 'moderator-toolkit-review-changes-preview-next' ),
+			undoLabel: mw.msg( 'moderator-toolkit-review-changes-undo-button' ),
+			undoTitleLabel: mw.msg( 'moderator-toolkit-review-changes-undo-title' ),
+			undoDescriptionLabel: mw.msg( 'moderator-toolkit-review-changes-undo-description' ),
+			undoPlaceholder: mw.msg( 'moderator-toolkit-review-changes-undo-placeholder' ),
+			undoInputLabel: mw.msg( 'moderator-toolkit-review-changes-undo-input-label' ),
+			cancelLabel: mw.msg( 'moderator-toolkit-review-changes-undo-cancel' )
 		};
 	},
 	data() {
@@ -263,6 +384,37 @@ module.exports = defineComponent( {
 				// Canonical, thus it resolves on every wiki.
 				'Special:RecentChanges',
 				home
+			);
+		},
+		noticeType() {
+			const types = {
+				success: 'success',
+				'already-undone': 'notice',
+				'cannot-undo': 'error',
+				error: 'error'
+			};
+
+			return types[ this.notice.type ];
+		},
+		noticeText() {
+			switch ( this.notice.type ) {
+				case 'success':
+					return mw.msg( 'moderator-toolkit-review-changes-undo-success' );
+				case 'already-undone':
+					return mw.msg( 'moderator-toolkit-review-changes-undo-already-undone' );
+				default:
+					// The API's own words, where it gave any.
+					return mw.msg(
+						'moderator-toolkit-review-changes-undo-error',
+						this.notice.text || ''
+					);
+			}
+		},
+		// The link is in the message, so a translator owns where it falls.
+		cannotUndoMessage() {
+			return mw.message(
+				'moderator-toolkit-review-changes-undo-cannot-undo',
+				historyUrl( this.item )
 			);
 		},
 		comment() {
@@ -320,6 +472,21 @@ module.exports = defineComponent( {
 	},
 	methods: {
 		/**
+		 * Undo on Enter, unless the key picks a candidate in an input method
+		 * editor. Safari ends the composition before this event, but gives the
+		 * key code 229.
+		 *
+		 * @param {KeyboardEvent} event
+		 */
+		onReasonEnter( event ) {
+			if ( event.isComposing || event.keyCode === 229 ) {
+				return;
+			}
+
+			event.preventDefault();
+			this.confirmUndo();
+		},
+		/**
 		 * Close the dialog where the end message's own button was pressed.
 		 *
 		 * @param {MouseEvent} event
@@ -349,6 +516,18 @@ module.exports = defineComponent( {
 		}
 	},
 	watch: {
+		isConfirming( value ) {
+			// The reader types straight away, and finds the button again where
+			// they left it.
+			this.$nextTick( () => {
+				const target = value ? this.$refs.reasonInput : this.$refs.undoButton;
+				const element = target && ( target.focus ? target : target.$el );
+
+				if ( element && element.focus ) {
+					element.focus();
+				}
+			} );
+		},
 		item() {
 			// Each edit's summary is read from the top.
 			this.isSummaryExpanded = false;
@@ -463,20 +642,73 @@ module.exports = defineComponent( {
 		-webkit-box-orient: vertical;
 	}
 
-	// Only the two steps for now, at the end of the row. Undo and Thank join
-	// them later (T442034, T442025) and will take the other end.
+	// The actions on the edit at the start of the row, and the steps through
+	// the queue at the end. Thank joins the actions later (T442025).
+	&__bar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: @spacing-50;
+		width: @size-full;
+	}
+
+	// The actions share the width the steps leave, as in the designs.
+	&__actions {
+		display: flex;
+		flex: 1;
+		gap: @spacing-50;
+
+		.cdx-button {
+			flex: 1;
+		}
+	}
+
 	&__nav {
 		display: flex;
 		align-items: center;
+		gap: @spacing-50;
+	}
+
+	// Takes the whole footer, in place of the row above.
+	&__undo {
+		width: @size-full;
+	}
+
+	&__undo__title {
+		margin: 0 0 @spacing-50;
+		font-size: @font-size-large;
+	}
+
+	&__undo__description {
+		margin: 0 0 @spacing-75;
+	}
+
+	&__undo__progress {
+		margin-top: @spacing-75;
+	}
+
+	&__undo__actions {
+		display: flex;
 		justify-content: flex-end;
 		gap: @spacing-50;
-		width: @size-full;
+		margin-top: @spacing-75;
+
+		// Stacked on a narrow screen, with the one that confirms first, as in the
+		// mobile design.
+		@media ( max-width: @max-width-breakpoint-mobile ) {
+			flex-direction: column-reverse;
+
+			.cdx-button {
+				width: @size-full;
+			}
+		}
 	}
 
 	// The body scrolls, thus the message holds the foot of it rather than
 	// riding away under the diff. Named with the Codex classes as well, to
 	// beat two rules of theirs that carry the weight of a lone class or more.
-	& &__end.cdx-message {
+	& &__end.cdx-message,
+	& &__notice.cdx-message {
 		position: sticky;
 		bottom: 0;
 		// The diff makes stacking contexts of its own.

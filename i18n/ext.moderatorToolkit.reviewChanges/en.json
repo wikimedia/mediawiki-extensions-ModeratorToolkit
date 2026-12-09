@@ -29,5 +29,16 @@
 	"moderator-toolkit-review-changes-preview-end-title": "No further changes.",
 	"moderator-toolkit-review-changes-preview-end-body": "Check back later for new changes, explore all [[$1|recent changes]], or return to $2.",
 	"moderator-toolkit-review-changes-preview-end-home": "Home",
-	"moderator-toolkit-review-changes-preview-title": "Difference: $1"
+	"moderator-toolkit-review-changes-preview-title": "Difference: $1",
+	"moderator-toolkit-review-changes-undo-button": "Undo",
+	"moderator-toolkit-review-changes-undo-title": "Undo edit",
+	"moderator-toolkit-review-changes-undo-description": "This will undo the change shown in this revision. Please provide a reason for undoing the edit.",
+	"moderator-toolkit-review-changes-undo-placeholder": "eg. Inaccurate information",
+	"moderator-toolkit-review-changes-undo-input-label": "Reason for undoing the edit",
+	"moderator-toolkit-review-changes-undo-saving": "Saving",
+	"moderator-toolkit-review-changes-undo-cancel": "Cancel",
+	"moderator-toolkit-review-changes-undo-success": "Your edit was saved",
+	"moderator-toolkit-review-changes-undo-already-undone": "This edit has already been undone",
+	"moderator-toolkit-review-changes-undo-cannot-undo": "This edit cannot be undone. To review the latest changes go to the [$1 page history].",
+	"moderator-toolkit-review-changes-undo-error": "The edit could not be undone. $1"
 }

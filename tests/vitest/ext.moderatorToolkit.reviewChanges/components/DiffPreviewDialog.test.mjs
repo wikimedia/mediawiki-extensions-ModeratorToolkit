@@ -1,5 +1,5 @@
 import { vi, afterEach, beforeEach, test, expect } from 'vitest';
-import { mount, enableAutoUnmount } from '@vue/test-utils';
+import { mount, enableAutoUnmount, flushPromises } from '@vue/test-utils';
 import { computed, nextTick, reactive, ref } from 'vue';
 
 // The dialog reads its position in the queue, and never sets it except by
@@ -340,4 +340,199 @@ test( 'steps through the queue with icon buttons that name themselves', () => {
 	// Codex finds the icon-only button from its slot contents.
 	expect( buttons[ 0 ].classes() ).toContain( 'cdx-button--icon-only' );
 	expect( buttons[ 1 ].classes() ).toContain( 'cdx-button--icon-only' );
+} );
+
+// Undo.
+
+const BAR = '.moderator-toolkit-review-changes__preview__bar';
+const UNDO_PANEL = '.moderator-toolkit-review-changes__preview__undo';
+
+function findUndoButton( wrapper ) {
+	return wrapper.find( BAR + ' button' );
+}
+
+// A stub that stays after a failed assertion would break the tests that follow.
+afterEach( () => {
+	delete mw.Api.prototype.postWithEditToken;
+	delete mw.Api.prototype.get;
+} );
+
+// What the API says of the summary messages, with the user of the revision public.
+const SUMMARY_MESSAGES = { query: {
+	allmessages: [
+		{ name: 'undo-summary', content: 'Undid revision 20 by TestUser' },
+		{ name: 'undo-summary-username-hidden', content: 'Undid revision 20 by a hidden user' },
+		{ name: 'colon-separator', content: ': ' }
+	],
+	pages: [ { revisions: [ { user: 'TestUser' } ] } ]
+} };
+
+async function openReason( wrapper ) {
+	await findUndoButton( wrapper ).trigger( 'click' );
+	await wrapper.find( UNDO_PANEL + ' input' ).setValue( 'Inaccurate' );
+}
+
+test( 'offers Undo at the start of the footer, ahead of the steps', () => {
+	const wrapper = mountDialog();
+
+	const buttons = wrapper.findAll( BAR + ' button' );
+	// Undo, Previous, Next.
+	expect( buttons ).toHaveLength( 3 );
+	expect( buttons[ 0 ].text() ).toContain( '⧼moderator-toolkit-review-changes-undo-button⧽' );
+	expect( wrapper.find( UNDO_PANEL ).exists() ).toBe( false );
+} );
+
+test( 'Undo opens the reason in place of the footer, and Cancel closes it', async () => {
+	const wrapper = mountDialog();
+
+	await findUndoButton( wrapper ).trigger( 'click' );
+
+	expect( wrapper.find( UNDO_PANEL ).exists() ).toBe( true );
+	expect( wrapper.find( BAR ).exists() ).toBe( false );
+	expect( wrapper.find( UNDO_PANEL + ' input' ).exists() ).toBe( true );
+
+	const [ cancel ] = wrapper.findAll( UNDO_PANEL + ' button' );
+	await cancel.trigger( 'click' );
+
+	expect( wrapper.find( UNDO_PANEL ).exists() ).toBe( false );
+	expect( wrapper.find( BAR ).exists() ).toBe( true );
+} );
+
+test( 'confirming undoes the edit with the reason, and says so', async () => {
+	const postWithEditToken = vi.fn().mockResolvedValue( { edit: { result: 'Success' } } );
+	const get = vi.fn().mockResolvedValue( SUMMARY_MESSAGES );
+	mw.Api.prototype.postWithEditToken = postWithEditToken;
+	mw.Api.prototype.get = get;
+	mw.notify = vi.fn();
+
+	const wrapper = mountDialog();
+	await findUndoButton( wrapper ).trigger( 'click' );
+	await wrapper.find( UNDO_PANEL + ' input' ).setValue( 'Inaccurate' );
+	const buttons = wrapper.findAll( UNDO_PANEL + ' button' );
+	await buttons[ 1 ].trigger( 'click' );
+	await flushPromises();
+
+	expect( postWithEditToken.mock.calls[ 0 ][ 0 ].summary )
+		.toBe( 'Undid revision 20 by TestUser: Inaccurate' );
+	expect( wrapper.find( UNDO_PANEL ).exists() ).toBe( false );
+	// Undo stays, as the edit may have to be tried again.
+	expect( wrapper.find( BAR ).exists() ).toBe( true );
+
+	const message = wrapper.getComponent( { name: 'CdxMessage' } );
+	expect( message.props( 'type' ) ).toBe( 'success' );
+	expect( message.text() ).toContain( '⧼moderator-toolkit-review-changes-undo-success⧽' );
+} );
+
+test( 'Escape in the reason leaves the undo, not the preview', async () => {
+	const wrapper = mountDialog();
+	await openReason( wrapper );
+
+	await wrapper.find( UNDO_PANEL + ' input' ).trigger( 'keyup', { key: 'Escape' } );
+
+	expect( wrapper.find( UNDO_PANEL ).exists() ).toBe( false );
+	expect( wrapper.find( BAR ).exists() ).toBe( true );
+	expect( preview.close ).not.toHaveBeenCalled();
+} );
+
+test( 'Escape elsewhere in the footer still closes the preview', async () => {
+	const wrapper = mountDialog();
+
+	await findUndoButton( wrapper ).trigger( 'keyup', { key: 'Escape' } );
+
+	expect( preview.close ).toHaveBeenCalledOnce();
+} );
+
+test( 'Enter in the reason undoes the edit', async () => {
+	const postWithEditToken = vi.fn().mockResolvedValue( { edit: { result: 'Success' } } );
+	mw.Api.prototype.postWithEditToken = postWithEditToken;
+	mw.Api.prototype.get = vi.fn().mockResolvedValue( SUMMARY_MESSAGES );
+	mw.notify = vi.fn();
+	const wrapper = mountDialog();
+	await openReason( wrapper );
+
+	await wrapper.find( UNDO_PANEL + ' input' ).trigger( 'keydown', { key: 'Enter' } );
+	await flushPromises();
+
+	expect( postWithEditToken ).toHaveBeenCalledOnce();
+} );
+
+test.each( [
+	[ 'while an input method editor composes', { isComposing: true } ],
+	// What Safari sends for the Enter that ends a composition.
+	[ 'as Safari ends a composition', { keyCode: 229 } ]
+] )( 'Enter %s picks a candidate, and does not undo the edit', async ( _, init ) => {
+	const postWithEditToken = vi.fn().mockResolvedValue( { edit: { result: 'Success' } } );
+	mw.Api.prototype.postWithEditToken = postWithEditToken;
+	mw.Api.prototype.get = vi.fn().mockResolvedValue( SUMMARY_MESSAGES );
+	const wrapper = mountDialog();
+	await openReason( wrapper );
+
+	await wrapper.find( UNDO_PANEL + ' input' ).trigger( 'keydown', { key: 'Enter', ...init } );
+	await flushPromises();
+
+	expect( postWithEditToken ).not.toHaveBeenCalled();
+	expect( wrapper.find( UNDO_PANEL ).exists() ).toBe( true );
+} );
+
+test( 'a progress bar shows while the undo is saved', async () => {
+	let finish;
+	mw.Api.prototype.postWithEditToken = vi.fn().mockReturnValue( new Promise( ( resolve ) => {
+		finish = resolve;
+	} ) );
+	mw.Api.prototype.get = vi.fn().mockResolvedValue( SUMMARY_MESSAGES );
+	mw.notify = vi.fn();
+	const wrapper = mountDialog();
+	await openReason( wrapper );
+	expect( wrapper.findComponent( { name: 'CdxProgressBar' } ).exists() ).toBe( false );
+
+	await wrapper.findAll( UNDO_PANEL + ' button' )[ 1 ].trigger( 'click' );
+	await flushPromises();
+
+	const bar = wrapper.findComponent( { name: 'CdxProgressBar' } );
+	expect( bar.exists() ).toBe( true );
+	expect( bar.find( '[role="progressbar"]' ).attributes( 'aria-label' ) )
+		.toBe( '⧼moderator-toolkit-review-changes-undo-saving⧽' );
+
+	finish( { edit: { result: 'Success' } } );
+	await flushPromises();
+
+	expect( wrapper.findComponent( { name: 'CdxProgressBar' } ).exists() ).toBe( false );
+} );
+
+test.each( [
+	[ 'success', 'success', true ],
+	// The design gives this one no dismiss button.
+	[ 'already-undone', 'notice', false ],
+	[ 'cannot-undo', 'error', true ],
+	[ 'error', 'error', true ]
+] )( 'a %s notice is a %s message', async ( type, messageType, canDismiss ) => {
+	const wrapper = mountDialog();
+
+	wrapper.vm.notice = { type, text: 'Words' };
+	await nextTick();
+
+	const message = wrapper.getComponent( { name: 'CdxMessage' } );
+	expect( message.props( 'type' ) ).toBe( messageType );
+	expect( message.props( 'allowUserDismiss' ) ).toBe( canDismiss );
+} );
+
+test( 'a cannot-undo notice links to the history of the page', async () => {
+	const wrapper = mountDialog();
+
+	wrapper.vm.notice = { type: 'cannot-undo', text: null };
+	await nextTick();
+
+	const [ url ] = wrapper.vm.cannotUndoMessage.parameters;
+	expect( url ).toContain( 'action=history' );
+} );
+
+test( 'dismissing a notice removes it', async () => {
+	const wrapper = mountDialog();
+
+	wrapper.vm.notice = { type: 'success', text: null };
+	await nextTick();
+	wrapper.getComponent( { name: 'CdxMessage' } ).vm.$emit( 'user-dismissed' );
+	await nextTick();
+
+	expect( wrapper.findComponent( { name: 'CdxMessage' } ).exists() ).toBe( false );
 } );
