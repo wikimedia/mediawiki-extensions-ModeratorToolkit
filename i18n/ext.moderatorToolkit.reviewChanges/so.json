@@ -18,5 +18,16 @@
 	"moderator-toolkit-review-changes-personalization-title": "Shakhsiyey Dib u eegista isbeddellada",
 	"moderator-toolkit-review-changes-personalization-description": "Waxay soo jeedinaysaa isbeddello khuseeya iyadoo ku salaynaysa hawshaada tifaftirka. [https://www.mediawiki.org/wiki/Home/Recommendations#Review_Changes Wax badan ka baro]",
 	"moderator-toolkit-review-changes-show-more-aria-label": "Muuji isbeddello dheeraad ah oo dib loo eego",
-	"moderator-toolkit-review-changes-show-less-aria-label": "Muuji isbeddello yar oo dib loo eego"
+	"moderator-toolkit-review-changes-show-less-aria-label": "Muuji isbeddello yar oo dib loo eego",
+	"moderator-toolkit-review-changes-preview-previous": "Isbeddelkii hore",
+	"moderator-toolkit-review-changes-preview-next": "Isbeddelka xiga",
+	"moderator-toolkit-review-changes-preview-close": "Xir",
+	"moderator-toolkit-review-changes-preview-loading": "Soo raraya",
+	"moderator-toolkit-review-changes-preview-full-diff": "Eeg farqiga oo dhammaystiran",
+	"moderator-toolkit-review-changes-preview-unavailable": "Horudhac looma heli karo isbeddelkan.",
+	"moderator-toolkit-review-changes-preview-error": "Isbeddelkan lama horudhigi karin.",
+	"moderator-toolkit-review-changes-preview-end-title": "Isbeddello kale ma jiraan.",
+	"moderator-toolkit-review-changes-preview-end-body": "Mar dambe dib u eeg si aad u aragto isbeddellada cusub, sahami dhammaan [[$1|isbeddelladii u dambeeyay]], ama ku noqo $2.",
+	"moderator-toolkit-review-changes-preview-end-home": "Bogga Hore",
+	"moderator-toolkit-review-changes-preview-title": "Farqiga: $1"
 }

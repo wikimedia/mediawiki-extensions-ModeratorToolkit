@@ -9,5 +9,14 @@
 	"moderator-toolkit-review-changes-major-changes-label": "Gréisser Ännerungen",
 	"moderator-toolkit-review-changes-menu-personalization": "Personaliséierung",
 	"moderator-toolkit-review-changes-show-more-aria-label": "Méi Ännerunge fir nozekucke weisen",
-	"moderator-toolkit-review-changes-show-less-aria-label": "Manner Ännerunge fir nozekucke weisen"
+	"moderator-toolkit-review-changes-show-less-aria-label": "Manner Ännerunge fir nozekucke weisen",
+	"moderator-toolkit-review-changes-preview-previous": "Vireg Ännerung",
+	"moderator-toolkit-review-changes-preview-next": "Nächst Ännerung",
+	"moderator-toolkit-review-changes-preview-close": "Zoumaachen",
+	"moderator-toolkit-review-changes-preview-loading": "Gëtt gelueden",
+	"moderator-toolkit-review-changes-preview-full-diff": "De ganzen Ënnerscheed weisen",
+	"moderator-toolkit-review-changes-preview-unavailable": "Fir dës Ännerung ass keng Virschau disponibel.",
+	"moderator-toolkit-review-changes-preview-error": "Fir dës Ännerung konnt keng Virschau ugewise ginn.",
+	"moderator-toolkit-review-changes-preview-end-title": "Keng weider Ännerungen.",
+	"moderator-toolkit-review-changes-preview-title": "Ënnerscheed: $1"
 }

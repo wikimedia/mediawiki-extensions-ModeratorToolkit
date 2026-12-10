@@ -1,0 +1,18 @@
+{
+	"@metadata": {
+		"authors": [
+			"Samzaa007"
+		]
+	},
+	"moderator-toolkit-review-changes-preview-previous": "ᥘᥩᥒ ᥘᥦᥐ ᥘᥣᥭ ᥛᥫ ᥟᥩᥢ ᥖᥣᥒᥰ",
+	"moderator-toolkit-review-changes-preview-next": "ᥘᥩᥒ ᥘᥦᥐ ᥘᥣᥭ ᥗᥦᥒᥲ",
+	"moderator-toolkit-review-changes-preview-close": "ᥟᥪᥖᥴ",
+	"moderator-toolkit-review-changes-preview-loading": "ᥖᥪᥐ ᥘᥨᥖᥱ ᥕᥧᥱ",
+	"moderator-toolkit-review-changes-preview-full-diff": "ᥖᥨᥭᥰ ᥘᥩᥒ ᥙᥦᥐᥱ ᥙᥫᥒ ᥖᥥᥛ ᥗᥨᥢᥲ",
+	"moderator-toolkit-review-changes-preview-unavailable": "ᥟᥛᥱ ᥛᥤᥰ ᥘᥩᥒ ᥖᥨᥭᥰ ᥕᥥᥛᥲ ᥟᥩᥢ ᥖᥣᥒᥰ ᥖᥣᥱ ᥘᥩᥒ ᥘᥦᥐ ᥘᥣᥭ ᥟᥢ ᥘᥭᥳ.",
+	"moderator-toolkit-review-changes-preview-error": "ᥘᥩᥒ ᥘᥦᥐ ᥘᥣᥭ ᥟᥢ ᥘᥭᥳ ᥟᥛᥱ ᥓᥣᥒ ᥖᥨᥭᥰ ᥕᥥᥛᥲ ᥟᥩᥢ ᥖᥣᥒᥰ ᥘᥭᥲ.",
+	"moderator-toolkit-review-changes-preview-end-title": "ᥟᥛᥱ ᥛᥤᥰ ᥘᥩᥒ ᥘᥦᥐ ᥘᥣᥭ ᥗᥦᥒᥲ ᥕᥝᥳ.",
+	"moderator-toolkit-review-changes-preview-end-body": "**`ᥑᥪᥢᥰ ᥛᥣᥰ ᥖᥨᥭᥰ ᥗᥦᥒᥲ ᥖᥣᥱ ᥘᥩᥒ ᥘᥦᥐ ᥘᥣᥭ ᥟᥢ ᥛᥬᥱ, ᥓᥩᥙᥱ ᥖᥨᥭᥰ [[$1",
+	"moderator-toolkit-review-changes-preview-end-home": "ᥞᥨᥝᥴ ᥘᥣᥲ ᥖᥥᥰ",
+	"moderator-toolkit-review-changes-preview-title": "ᥘᥩᥒ ᥙᥦᥐᥱ ᥙᥫᥒ: $1"
+}

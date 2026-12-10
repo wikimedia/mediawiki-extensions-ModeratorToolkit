@@ -18,5 +18,16 @@
 	"moderator-toolkit-review-changes-personalization-title": "Personałiza Revixa i canbiamenti",
 	"moderator-toolkit-review-changes-personalization-description": "El conseja canbiamenti pertinenti in baze a ła to atività de contribusion. [https://www.mediawiki.org/wiki/Home/Recommendations#Review_Changes Sàghene de pì]",
 	"moderator-toolkit-review-changes-show-more-aria-label": "Mostra pì canbiamenti da revixar",
-	"moderator-toolkit-review-changes-show-less-aria-label": "Mostra manco canbiamenti da revixar"
+	"moderator-toolkit-review-changes-show-less-aria-label": "Mostra manco canbiamenti da revixar",
+	"moderator-toolkit-review-changes-preview-previous": "Canbiamento presedente",
+	"moderator-toolkit-review-changes-preview-next": "Canbiamento seguente",
+	"moderator-toolkit-review-changes-preview-close": "Sara",
+	"moderator-toolkit-review-changes-preview-loading": "Carga in corso",
+	"moderator-toolkit-review-changes-preview-full-diff": "Varda ła difarensa conpleta",
+	"moderator-toolkit-review-changes-preview-unavailable": "No ghe xe mìa na anteprima disponìbiłe par sto canbiamento.",
+	"moderator-toolkit-review-changes-preview-error": "No se ga podesto mostrar l’anteprima de sto canbiamento.",
+	"moderator-toolkit-review-changes-preview-end-title": "No ghe xe altri canbiamenti.",
+	"moderator-toolkit-review-changes-preview-end-body": "Torna pì tardi par védar novi canbiamenti, esplora tuti i [[$1|ùltemi canbiamenti]], o torna a $2.",
+	"moderator-toolkit-review-changes-preview-end-home": "Prinsipio",
+	"moderator-toolkit-review-changes-preview-title": "Difarensa: $1"
 }

@@ -1,9 +1,11 @@
 {
 	"@metadata": {
 		"authors": [
+			"Abijeet Patro",
 			"Saurmandal"
 		]
 	},
 	"moderator-toolkit-review-changes-footer-preamble": "[{{fullurl:Special:RecentChanges|revertrisklanguageagnostic=all}} हाल में हुए बदलावों के पृष्ठ] पर अधिक सम्पादन देखें",
-	"moderator-toolkit-review-changes-list-card-no-comment-message": "सम्पादन सारांश नहीं है"
+	"moderator-toolkit-review-changes-list-card-no-comment-message": "सम्पादन सारांश नहीं है",
+	"moderator-toolkit-review-changes-preview-close": "बंद करें"
 }

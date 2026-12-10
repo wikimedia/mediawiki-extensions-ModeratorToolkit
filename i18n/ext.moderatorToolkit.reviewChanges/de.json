@@ -18,5 +18,16 @@
 	"moderator-toolkit-review-changes-personalization-title": "Personalisiere die Überprüfung von Änderungen",
 	"moderator-toolkit-review-changes-personalization-description": "Schlägt basierend auf deinen Bearbeitungsaktivitäten relevante Änderungen vor. [https://www.mediawiki.org/wiki/Home/Recommendations#Review_Changes Mehr erfahren]",
 	"moderator-toolkit-review-changes-show-more-aria-label": "Weitere Änderungen zur Überprüfung anzeigen",
-	"moderator-toolkit-review-changes-show-less-aria-label": "Weniger Änderungen zur Überprüfung anzeigen"
+	"moderator-toolkit-review-changes-show-less-aria-label": "Weniger Änderungen zur Überprüfung anzeigen",
+	"moderator-toolkit-review-changes-preview-previous": "Vorherige Änderung",
+	"moderator-toolkit-review-changes-preview-next": "Nächste Änderung",
+	"moderator-toolkit-review-changes-preview-close": "Schließen",
+	"moderator-toolkit-review-changes-preview-loading": "Lade",
+	"moderator-toolkit-review-changes-preview-full-diff": "Den vollen Unterschied ansehen",
+	"moderator-toolkit-review-changes-preview-unavailable": "Für diese Änderung ist keine Vorschau verfügbar.",
+	"moderator-toolkit-review-changes-preview-error": "Diese Änderung konnte nicht in der Vorschau angezeigt werden.",
+	"moderator-toolkit-review-changes-preview-end-title": "Keine weiteren Änderungen.",
+	"moderator-toolkit-review-changes-preview-end-body": "Schaue später wieder vorbei, um die neuesten Änderungen zu sehen, erkunde die [[$1|letzten Änderungen]] oder kehre zu $2 zurück.",
+	"moderator-toolkit-review-changes-preview-end-home": "Startseite",
+	"moderator-toolkit-review-changes-preview-title": "Unterschied: $1"
 }

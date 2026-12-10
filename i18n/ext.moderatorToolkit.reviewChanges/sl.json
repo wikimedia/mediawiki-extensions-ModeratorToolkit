@@ -1,0 +1,18 @@
+{
+	"@metadata": {
+		"authors": [
+			"Eleassar"
+		]
+	},
+	"moderator-toolkit-review-changes-preview-previous": "Prejšnja sprememba",
+	"moderator-toolkit-review-changes-preview-next": "Naslednja sprememba",
+	"moderator-toolkit-review-changes-preview-close": "Zapri",
+	"moderator-toolkit-review-changes-preview-loading": "Nalaganje",
+	"moderator-toolkit-review-changes-preview-full-diff": "Ogled celotne razlike",
+	"moderator-toolkit-review-changes-preview-unavailable": "Predogled za to spremembo ni na voljo.",
+	"moderator-toolkit-review-changes-preview-error": "Te spremembe ni bilo mogoče predogledati.",
+	"moderator-toolkit-review-changes-preview-end-title": "Brez nadaljnjih sprememb.",
+	"moderator-toolkit-review-changes-preview-end-body": "Preverite pozneje za nove spremembe, raziščite vse [[$1|zadnje spremembe]] ali se vrnite na $2.",
+	"moderator-toolkit-review-changes-preview-end-home": "Domov",
+	"moderator-toolkit-review-changes-preview-title": "Razlika: $1"
+}

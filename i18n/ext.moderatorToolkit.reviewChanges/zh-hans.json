@@ -21,5 +21,16 @@
 	"moderator-toolkit-review-changes-personalization-title": "个性化检查更改",
 	"moderator-toolkit-review-changes-personalization-description": "根据您编辑活动所提出的相关更改建议。[https://www.mediawiki.org/wiki/Home/Recommendations#Review_Changes 了解更多]",
 	"moderator-toolkit-review-changes-show-more-aria-label": "显示更多待检查的更改",
-	"moderator-toolkit-review-changes-show-less-aria-label": "显示更少待检查的更改"
+	"moderator-toolkit-review-changes-show-less-aria-label": "显示更少待检查的更改",
+	"moderator-toolkit-review-changes-preview-previous": "上一笔更改",
+	"moderator-toolkit-review-changes-preview-next": "下一笔更改",
+	"moderator-toolkit-review-changes-preview-close": "关闭",
+	"moderator-toolkit-review-changes-preview-loading": "加载中",
+	"moderator-toolkit-review-changes-preview-full-diff": "查看完整差异",
+	"moderator-toolkit-review-changes-preview-unavailable": "此更改的预览不可用。",
+	"moderator-toolkit-review-changes-preview-error": "无法预览此更改。",
+	"moderator-toolkit-review-changes-preview-end-title": "没有更多更改。",
+	"moderator-toolkit-review-changes-preview-end-body": "请稍后回来查看新更改、探索所有[[$1|最近更改]]，或返回$2。",
+	"moderator-toolkit-review-changes-preview-end-home": "首页",
+	"moderator-toolkit-review-changes-preview-title": "差异：$1"
 }
