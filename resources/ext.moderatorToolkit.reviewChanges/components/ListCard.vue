@@ -10,7 +10,7 @@
 		:data-feedorigin="feedorigin"
 		@activate="onActivate"
 	>
-		<template #header>
+		<template #title>
 			<span
 				v-if="isNarrow"
 				class="moderator-toolkit-review-changes__card__title"

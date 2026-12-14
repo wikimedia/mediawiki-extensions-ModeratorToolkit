@@ -22,9 +22,9 @@ function mountCard( props = {} ) {
 test( 'shows the topic with its comment and author counts', () => {
 	const wrapper = mountCard();
 
-	expect( wrapper.text() ).toContain( 'Test Title' );
-	expect( wrapper.text() ).toContain( '12' );
-	expect( wrapper.text() ).toContain( '4' );
+	expect( wrapper.find( '.moderator-toolkit-active-discussions__card__title' ).text() ).toStrictEqual( 'Test Title' );
+	expect( wrapper.find( '.moderator-toolkit-active-discussions__card__comments' ).text() ).toStrictEqual( '12' );
+	expect( wrapper.find( '.moderator-toolkit-active-discussions__card__authors' ).text() ).toStrictEqual( '4' );
 	expect( wrapper.get( '.personal-dashboard-feed__card__link' ).attributes( 'aria-label' ) )
 		.toContain( 'Test Title' );
 } );
@@ -46,7 +46,7 @@ test( 'renders timestamp without hours when edit is not made today', () => {
 } );
 
 // An empty topic comes from a top-level heading whose text strips to nothing.
-test.each( [ null, '' ] )( 'meta row is the page title alone when the topic is %j', ( topic ) => {
+test.each( [ null, '' ] )( 'page line is the page title alone when the topic is %j', ( topic ) => {
 	const msg = vi.spyOn( mw, 'msg' );
 
 	const wrapper = mountCard( { topic } );
@@ -64,7 +64,7 @@ test.each( [ null, '' ] )( 'meta row is the page title alone when the topic is %
 	msg.mockRestore();
 } );
 
-test( 'meta row names the topic when the thread is a sub-thread', () => {
+test( 'page line names the topic when the thread is a sub-thread', () => {
 	const msg = vi.spyOn( mw, 'msg' );
 
 	const wrapper = mountCard( { section: 'Survey', topic: 'Requested move of Jupiter' } );
@@ -100,7 +100,7 @@ test( 'links the card to the page when the heading has no anchor', () => {
 test( 'links the timestamp to the latest comment on a wide viewport', () => {
 	const wrapper = mountCard( { isNarrow: false } );
 
-	const link = wrapper.find( '.personal-dashboard-feed__card__description a' );
+	const link = wrapper.find( '.cdx-card__text__supporting-text a' );
 	expect( link.attributes( 'href' ) )
 		.toStrictEqual( '/wiki/Wikipedia:Village_pump_(idea_lab)#foo' );
 } );
@@ -111,8 +111,8 @@ test( 'drops the timestamp link on a narrow viewport', () => {
 		timestamp: new Date( 2024, 11, 2 ).toISOString()
 	} );
 
-	expect( wrapper.find( '.personal-dashboard-feed__card__description a' ).exists() )
+	expect( wrapper.find( '.cdx-card__text__supporting-text a' ).exists() )
 		.toStrictEqual( false );
-	expect( wrapper.find( '.personal-dashboard-feed__card__description' ).text() )
+	expect( wrapper.find( '.cdx-card__text__supporting-text' ).text() )
 		.toContain( '1 year ago' );
 } );

@@ -8,7 +8,7 @@
 		overlay-link
 		:aria-label="ariaLabel"
 	>
-		<template #header>
+		<template #title>
 			<span class="moderator-toolkit-active-discussions__card__title">
 				{{ section }}
 			</span>
@@ -26,13 +26,13 @@
 			</span>
 		</template>
 
-		<template #meta>
+		<template #description>
 			<span class="moderator-toolkit-active-discussions__card__subheader">
 				{{ metaText }}
 			</span>
 		</template>
 
-		<template #description>
+		<template #supporting-text>
 			{{ latestComment }}
 
 			<span v-if="isNarrow">
@@ -127,7 +127,7 @@ module.exports = defineComponent( {
 
 	// The page and topic keep to one line; a long one ends in an ellipsis.
 	&__subheader {
-		max-width: @size-full;
+		display: block;
 		overflow: hidden;
 		text-overflow: @text-overflow-ellipsis;
 		white-space: nowrap;
@@ -136,13 +136,13 @@ module.exports = defineComponent( {
 	&__icons {
 		align-items: center;
 		display: flex;
+		color: @color-subtle;
 		font-weight: @font-weight-normal;
 		gap: @spacing-50;
 		white-space: nowrap;
 
-		// The header is in the Codex card title, so the icons need the subtle color back.
 		.cdx-icon {
-			color: @color-subtle;
+			color: inherit;
 		}
 	}
 }
