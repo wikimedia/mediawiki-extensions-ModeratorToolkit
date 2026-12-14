@@ -110,15 +110,15 @@
 			</cdx-message>
 
 			<!--
-				What became of the last undo. Held at the foot like the end message.
-				The one that only informs has no dismiss button, as in the designs:
-				nothing in it needs a second look.
+				What became of the last undo or thanks. Held at the foot like the end
+				message. The ones that only inform have no dismiss button, as in the
+				designs: nothing in them needs a second look.
 			-->
 			<cdx-message
 				v-if="notice"
 				class="moderator-toolkit-review-changes__preview__notice"
 				:type="noticeType"
-				:allow-user-dismiss="notice.type !== 'already-undone'"
+				:allow-user-dismiss="isDismissible"
 				fade-in
 				@user-dismissed="dismissNotice"
 			>
@@ -135,20 +135,21 @@
 
 		<template #footer>
 			<!--
-				The reason replaces the footer while it is written, as in the
-				designs. The dialog closes on the keyup of Escape, thus Escape
-				stops here, and leaves the undo only.
+				The reason, or the confirmation of a thanks, replaces the footer
+				while it is open, as in the designs. The dialog closes on the keyup
+				of Escape, thus Escape stops in each panel, and leaves that panel
+				only.
 			-->
 			<div
 				v-if="isConfirming"
-				class="moderator-toolkit-review-changes__preview__undo"
+				class="moderator-toolkit-review-changes__preview__panel"
 				@keyup.esc.stop="cancelUndo"
 			>
-				<h3 class="moderator-toolkit-review-changes__preview__undo__title">
+				<h3 class="moderator-toolkit-review-changes__preview__panel__title">
 					{{ undoTitleLabel }}
 				</h3>
 
-				<p class="moderator-toolkit-review-changes__preview__undo__description">
+				<p class="moderator-toolkit-review-changes__preview__panel__description">
 					{{ undoDescriptionLabel }}
 				</p>
 
@@ -161,7 +162,7 @@
 					@keydown.enter="onReasonEnter"
 				></cdx-text-input>
 
-				<div class="moderator-toolkit-review-changes__preview__undo__actions">
+				<div class="moderator-toolkit-review-changes__preview__panel__actions">
 					<cdx-button
 						:disabled="isSubmitting"
 						@click="cancelUndo"
@@ -180,9 +181,48 @@
 
 				<cdx-progress-bar
 					v-if="isSubmitting"
-					class="moderator-toolkit-review-changes__preview__undo__progress"
+					class="moderator-toolkit-review-changes__preview__panel__progress"
 					inline
 					:aria-label="savingLabel"
+				></cdx-progress-bar>
+			</div>
+
+			<div
+				v-else-if="isThanking"
+				class="moderator-toolkit-review-changes__preview__panel"
+				@keyup.esc.stop="cancelThank"
+			>
+				<h3 class="moderator-toolkit-review-changes__preview__panel__title">
+					{{ thankTitleLabel }}
+				</h3>
+
+				<p class="moderator-toolkit-review-changes__preview__panel__description">
+					{{ thankDescriptionLabel }}
+				</p>
+
+				<div class="moderator-toolkit-review-changes__preview__panel__actions">
+					<cdx-button
+						:disabled="isSending"
+						@click="cancelThank"
+					>
+						{{ thankCancelLabel }}
+					</cdx-button>
+
+					<cdx-button
+						ref="thankConfirmButton"
+						action="progressive"
+						:disabled="isSending"
+						@click="confirmThank"
+					>
+						{{ thankSendLabel }}
+					</cdx-button>
+				</div>
+
+				<cdx-progress-bar
+					v-if="isSending"
+					class="moderator-toolkit-review-changes__preview__panel__progress"
+					inline
+					:aria-label="sendingLabel"
 				></cdx-progress-bar>
 			</div>
 
@@ -193,10 +233,21 @@
 				<div class="moderator-toolkit-review-changes__preview__actions">
 					<cdx-button
 						ref="undoButton"
+						:disabled="isSending"
 						@click="startUndo"
 					>
 						<cdx-icon :icon="cdxIconEditUndo"></cdx-icon>
 						{{ undoLabel }}
+					</cdx-button>
+
+					<cdx-button
+						v-if="canThank"
+						ref="thankButton"
+						:disabled="isSending"
+						@click="startThank"
+					>
+						<cdx-icon :icon="cdxIconSpeechBubble"></cdx-icon>
+						{{ thankLabel }}
 					</cdx-button>
 				</div>
 
@@ -234,7 +285,7 @@
 </template>
 
 <script>
-const { defineComponent } = require( 'vue' );
+const { computed, defineComponent } = require( 'vue' );
 const {
 	CdxAccordion,
 	CdxButton,
@@ -251,6 +302,8 @@ const { stripMarkup } = commonUtils;
 const { formatTimeAndDate } = require( 'mediawiki.DateFormatter' );
 const { isHighRevertRisk, isMajorChange } = require( '../utils.js' );
 const { useDiffPreview } = require( '../composables/useDiffPreview.js' );
+const { useFooterPanel } = require( '../composables/useFooterPanel.js' );
+const { canThank, useThank } = require( '../composables/useThank.js' );
 const { historyUrl, useUndo } = require( '../composables/useUndo.js' );
 const DiffBody = require( './DiffBody.vue' );
 const {
@@ -258,7 +311,8 @@ const {
 	cdxIconEditUndo,
 	cdxIconNext,
 	cdxIconNotice,
-	cdxIconPrevious
+	cdxIconPrevious,
+	cdxIconSpeechBubble
 } = require( '../icons.json' );
 
 const TITLE_MESSAGE = 'moderator-toolkit-review-changes-preview-title';
@@ -300,27 +354,47 @@ module.exports = defineComponent( {
 			previous
 		} = useDiffPreview();
 
+		// Undo and Thank share the footer, so only one panel is open at a time.
+		const footer = useFooterPanel( currentItem );
 		const {
 			cancel: cancelUndo,
 			confirm: confirmUndo,
-			dismissNotice,
 			isConfirming,
 			isSubmitting,
-			notice,
 			reason,
 			start: startUndo
-		} = useUndo( currentItem );
+		} = useUndo( currentItem, footer );
+		const {
+			cancel: cancelThank,
+			confirm: confirmThank,
+			isSending,
+			start: startThank
+		} = useThank( currentItem, footer );
+
+		const { notice, panel } = footer;
+		const isThanking = computed( () => panel.value === 'thank' );
+
+		function dismissNotice() {
+			notice.value = null;
+		}
 
 		return {
 			atEnd,
+			cancelThank,
 			cancelUndo,
+			confirmThank,
 			confirmUndo,
 			dismissNotice,
 			isConfirming,
+			isSending,
 			isSubmitting,
+			isThanking,
 			notice,
+			panel,
 			reason,
+			startThank,
 			startUndo,
+			cdxIconSpeechBubble,
 			cdxIconEditUndo,
 			close,
 			hasPrevious,
@@ -345,7 +419,13 @@ module.exports = defineComponent( {
 			undoDescriptionLabel: mw.msg( 'moderator-toolkit-review-changes-undo-description' ),
 			undoPlaceholder: mw.msg( 'moderator-toolkit-review-changes-undo-placeholder' ),
 			undoInputLabel: mw.msg( 'moderator-toolkit-review-changes-undo-input-label' ),
-			cancelLabel: mw.msg( 'moderator-toolkit-review-changes-undo-cancel' )
+			cancelLabel: mw.msg( 'moderator-toolkit-review-changes-undo-cancel' ),
+			thankLabel: mw.msg( 'moderator-toolkit-review-changes-thank-button' ),
+			thankTitleLabel: mw.msg( 'moderator-toolkit-review-changes-thank-title' ),
+			thankDescriptionLabel: mw.msg( 'moderator-toolkit-review-changes-thank-description' ),
+			thankSendLabel: mw.msg( 'moderator-toolkit-review-changes-thank-send' ),
+			thankCancelLabel: mw.msg( 'moderator-toolkit-review-changes-thank-cancel' ),
+			sendingLabel: mw.msg( 'moderator-toolkit-review-changes-thank-sending' )
 		};
 	},
 	data() {
@@ -389,12 +469,23 @@ module.exports = defineComponent( {
 		noticeType() {
 			const types = {
 				success: 'success',
+				thanked: 'success',
 				'already-undone': 'notice',
+				'already-thanked': 'notice',
+				'thank-error': 'error',
 				'cannot-undo': 'error',
 				error: 'error'
 			};
 
 			return types[ this.notice.type ];
+		},
+		// The notices that only inform have no dismiss button.
+		isDismissible() {
+			return this.notice.type !== 'already-undone' &&
+				this.notice.type !== 'already-thanked';
+		},
+		canThank() {
+			return canThank( this.item );
 		},
 		noticeText() {
 			switch ( this.notice.type ) {
@@ -402,6 +493,12 @@ module.exports = defineComponent( {
 					return mw.msg( 'moderator-toolkit-review-changes-undo-success' );
 				case 'already-undone':
 					return mw.msg( 'moderator-toolkit-review-changes-undo-already-undone' );
+				case 'thanked':
+					return mw.msg( 'moderator-toolkit-review-changes-thank-success', this.notice.text );
+				case 'already-thanked':
+					return mw.msg( 'moderator-toolkit-review-changes-thank-already-thanked', this.notice.text );
+				case 'thank-error':
+					return mw.msg( 'moderator-toolkit-review-changes-thank-error', this.notice.text || '' );
 				default:
 					// The API's own words, where it gave any.
 					return mw.msg(
@@ -516,11 +613,19 @@ module.exports = defineComponent( {
 		}
 	},
 	watch: {
-		isConfirming( value ) {
+		panel( value, previous ) {
 			// The reader types straight away, and finds the button again where
 			// they left it.
 			this.$nextTick( () => {
-				const target = value ? this.$refs.reasonInput : this.$refs.undoButton;
+				const refs = this.$refs;
+				let target;
+				if ( value === 'undo' ) {
+					target = refs.reasonInput;
+				} else if ( value === 'thank' ) {
+					target = refs.thankConfirmButton;
+				} else {
+					target = previous === 'thank' ? refs.thankButton : refs.undoButton;
+				}
 				const element = target && ( target.focus ? target : target.$el );
 
 				if ( element && element.focus ) {
@@ -643,7 +748,7 @@ module.exports = defineComponent( {
 	}
 
 	// The actions on the edit at the start of the row, and the steps through
-	// the queue at the end. Thank joins the actions later (T442025).
+	// the queue at the end.
 	&__bar {
 		display: flex;
 		align-items: center;
@@ -670,24 +775,24 @@ module.exports = defineComponent( {
 	}
 
 	// Takes the whole footer, in place of the row above.
-	&__undo {
+	&__panel {
 		width: @size-full;
 	}
 
-	&__undo__title {
+	&__panel__title {
 		margin: 0 0 @spacing-50;
 		font-size: @font-size-large;
 	}
 
-	&__undo__description {
+	&__panel__description {
 		margin: 0 0 @spacing-75;
 	}
 
-	&__undo__progress {
+	&__panel__progress {
 		margin-top: @spacing-75;
 	}
 
-	&__undo__actions {
+	&__panel__actions {
 		display: flex;
 		justify-content: flex-end;
 		gap: @spacing-50;

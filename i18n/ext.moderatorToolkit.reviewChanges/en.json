@@ -40,5 +40,14 @@
 	"moderator-toolkit-review-changes-undo-success": "Your edit was saved",
 	"moderator-toolkit-review-changes-undo-already-undone": "This edit has already been undone",
 	"moderator-toolkit-review-changes-undo-cannot-undo": "This edit cannot be undone. To review the latest changes go to the [$1 page history].",
-	"moderator-toolkit-review-changes-undo-error": "The edit could not be undone. $1"
+	"moderator-toolkit-review-changes-undo-error": "The edit could not be undone. $1",
+	"moderator-toolkit-review-changes-thank-button": "Thank",
+	"moderator-toolkit-review-changes-thank-title": "Publicly send ‘Thanks’",
+	"moderator-toolkit-review-changes-thank-description": "‘Thanks’ are an easy way to show appreciation for an editor’s work on {{SITENAME}}. ‘Thanks’ cannot be undone and are publicly viewable.",
+	"moderator-toolkit-review-changes-thank-send": "Send ‘Thanks’",
+	"moderator-toolkit-review-changes-thank-sending": "Sending",
+	"moderator-toolkit-review-changes-thank-cancel": "Cancel",
+	"moderator-toolkit-review-changes-thank-success": "You thanked $1",
+	"moderator-toolkit-review-changes-thank-already-thanked": "You already thanked $1",
+	"moderator-toolkit-review-changes-thank-error": "The thanks could not be sent. $1"
 }

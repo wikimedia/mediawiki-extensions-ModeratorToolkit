@@ -12,5 +12,6 @@ class GetPreferencesHandler implements GetPreferencesHook {
 		$preferences['personaldashboard-eligible'] = [ 'type' => 'api' ];
 		$preferences['personaldashboard-visited'] = [ 'type' => 'api' ];
 		$preferences['moderatortoolkit-reviewchanges-personalize'] = [ 'type' => 'api' ];
+		$preferences['moderatortoolkit-reviewchanges-thanks-confirmed'] = [ 'type' => 'api' ];
 	}
 }

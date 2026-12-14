@@ -4,6 +4,7 @@ declare( strict_types = 1 );
 
 namespace MediaWiki\Extension\ModeratorToolkit\Modules;
 
+use MediaWiki\Config\Config;
 use MediaWiki\Context\IContextSource;
 use MediaWiki\Extension\PersonalDashboard\Feed\IRevisionScoreLookup;
 use MediaWiki\Extension\PersonalDashboard\Modules\BaseModule;
@@ -23,6 +24,7 @@ class ReviewChanges extends BaseModule {
 	public function __construct(
 		IContextSource $context,
 		private readonly IRevisionScoreLookup $scoreLookup,
+		private readonly Config $config,
 	) {
 		parent::__construct( $context, shouldWrapModuleWithLink: true );
 	}
@@ -45,6 +47,26 @@ class ReviewChanges extends BaseModule {
 				$this->scoreLookup->getHighRiskThreshold(),
 			'wgModeratorToolkitReviewChangesDiffPreview' =>
 				$this->getContext()->getRequest()->getBool( 'diffpreview' ),
+			'wgModeratorToolkitReviewChangesThanks' => $this->getThanksConfig(),
+		];
+	}
+
+	/**
+	 * Thanks is optional: the preview shows no Thank button where the
+	 * extension is not loaded. Its settings exist only where it is, so they
+	 * tell. They travel with the answer so the client enforces them as the diff
+	 * page does.
+	 *
+	 * @return array{confirmationRequired: bool, sendToBots: bool}|null
+	 */
+	private function getThanksConfig(): ?array {
+		if ( !$this->config->has( 'ThanksConfirmationRequired' ) ) {
+			return null;
+		}
+
+		return [
+			'confirmationRequired' => (bool)$this->config->get( 'ThanksConfirmationRequired' ),
+			'sendToBots' => (bool)$this->config->get( 'ThanksSendToBots' ),
 		];
 	}
 

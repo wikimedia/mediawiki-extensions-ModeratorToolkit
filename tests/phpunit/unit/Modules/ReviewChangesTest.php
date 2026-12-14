@@ -4,6 +4,8 @@ declare( strict_types = 1 );
 
 namespace MediaWiki\Extension\ModeratorToolkit\Tests\Unit\Modules;
 
+use MediaWiki\Config\Config;
+use MediaWiki\Config\HashConfig;
 use MediaWiki\Context\IContextSource;
 use MediaWiki\Extension\ModeratorToolkit\Modules\ReviewChanges;
 use MediaWiki\Extension\PersonalDashboard\Feed\IRevisionScoreLookup;
@@ -25,7 +27,11 @@ use Wikimedia\TestingAccessWrapper;
  */
 class ReviewChangesTest extends MediaWikiUnitTestCase {
 
-	private function newModule( ?array $threshold, array $query = [] ): ReviewChanges {
+	private function newModule(
+		?array $threshold,
+		array $query = [],
+		?Config $config = null
+	): ReviewChanges {
 		$scoreLookup = $this->createMock( IRevisionScoreLookup::class );
 		$scoreLookup->method( 'getHighRiskThreshold' )->willReturn( $threshold );
 
@@ -38,7 +44,7 @@ class ReviewChangesTest extends MediaWikiUnitTestCase {
 			return $message;
 		} );
 
-		return new ReviewChanges( $context, $scoreLookup );
+		return new ReviewChanges( $context, $scoreLookup, $config ?? new HashConfig( [] ) );
 	}
 
 	public function testHandsTheCardTheWikisThreshold() {
@@ -81,6 +87,25 @@ class ReviewChangesTest extends MediaWikiUnitTestCase {
 		$this->assertFalse(
 			$this->newModule( null, [ 'diffpreview' => '0' ] )
 				->getJsConfigVars()['wgModeratorToolkitReviewChangesDiffPreview']
+		);
+	}
+
+	public function testOffersNoThanksWhereThanksIsNotInstalled() {
+		// Its settings are not defined without it.
+		$this->assertNull(
+			$this->newModule( null )->getJsConfigVars()['wgModeratorToolkitReviewChangesThanks']
+		);
+	}
+
+	public function testHandsTheCardTheThanksSettings() {
+		$config = new HashConfig( [
+			'ThanksConfirmationRequired' => false,
+			'ThanksSendToBots' => true,
+		] );
+
+		$this->assertSame(
+			[ 'confirmationRequired' => false, 'sendToBots' => true ],
+			$this->newModule( null, [], $config )->getJsConfigVars()['wgModeratorToolkitReviewChangesThanks']
 		);
 	}
 

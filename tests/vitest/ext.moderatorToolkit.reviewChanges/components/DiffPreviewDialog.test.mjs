@@ -345,7 +345,7 @@ test( 'steps through the queue with icon buttons that name themselves', () => {
 // Undo.
 
 const BAR = '.moderator-toolkit-review-changes__preview__bar';
-const UNDO_PANEL = '.moderator-toolkit-review-changes__preview__undo';
+const FOOTER_PANEL = '.moderator-toolkit-review-changes__preview__panel';
 
 function findUndoButton( wrapper ) {
 	return wrapper.find( BAR + ' button' );
@@ -369,7 +369,7 @@ const SUMMARY_MESSAGES = { query: {
 
 async function openReason( wrapper ) {
 	await findUndoButton( wrapper ).trigger( 'click' );
-	await wrapper.find( UNDO_PANEL + ' input' ).setValue( 'Inaccurate' );
+	await wrapper.find( FOOTER_PANEL + ' input' ).setValue( 'Inaccurate' );
 }
 
 test( 'offers Undo at the start of the footer, ahead of the steps', () => {
@@ -379,7 +379,7 @@ test( 'offers Undo at the start of the footer, ahead of the steps', () => {
 	// Undo, Previous, Next.
 	expect( buttons ).toHaveLength( 3 );
 	expect( buttons[ 0 ].text() ).toContain( '⧼moderator-toolkit-review-changes-undo-button⧽' );
-	expect( wrapper.find( UNDO_PANEL ).exists() ).toBe( false );
+	expect( wrapper.find( FOOTER_PANEL ).exists() ).toBe( false );
 } );
 
 test( 'Undo opens the reason in place of the footer, and Cancel closes it', async () => {
@@ -387,14 +387,14 @@ test( 'Undo opens the reason in place of the footer, and Cancel closes it', asyn
 
 	await findUndoButton( wrapper ).trigger( 'click' );
 
-	expect( wrapper.find( UNDO_PANEL ).exists() ).toBe( true );
+	expect( wrapper.find( FOOTER_PANEL ).exists() ).toBe( true );
 	expect( wrapper.find( BAR ).exists() ).toBe( false );
-	expect( wrapper.find( UNDO_PANEL + ' input' ).exists() ).toBe( true );
+	expect( wrapper.find( FOOTER_PANEL + ' input' ).exists() ).toBe( true );
 
-	const [ cancel ] = wrapper.findAll( UNDO_PANEL + ' button' );
+	const [ cancel ] = wrapper.findAll( FOOTER_PANEL + ' button' );
 	await cancel.trigger( 'click' );
 
-	expect( wrapper.find( UNDO_PANEL ).exists() ).toBe( false );
+	expect( wrapper.find( FOOTER_PANEL ).exists() ).toBe( false );
 	expect( wrapper.find( BAR ).exists() ).toBe( true );
 } );
 
@@ -407,14 +407,14 @@ test( 'confirming undoes the edit with the reason, and says so', async () => {
 
 	const wrapper = mountDialog();
 	await findUndoButton( wrapper ).trigger( 'click' );
-	await wrapper.find( UNDO_PANEL + ' input' ).setValue( 'Inaccurate' );
-	const buttons = wrapper.findAll( UNDO_PANEL + ' button' );
+	await wrapper.find( FOOTER_PANEL + ' input' ).setValue( 'Inaccurate' );
+	const buttons = wrapper.findAll( FOOTER_PANEL + ' button' );
 	await buttons[ 1 ].trigger( 'click' );
 	await flushPromises();
 
 	expect( postWithEditToken.mock.calls[ 0 ][ 0 ].summary )
 		.toBe( 'Undid revision 20 by TestUser: Inaccurate' );
-	expect( wrapper.find( UNDO_PANEL ).exists() ).toBe( false );
+	expect( wrapper.find( FOOTER_PANEL ).exists() ).toBe( false );
 	// Undo stays, as the edit may have to be tried again.
 	expect( wrapper.find( BAR ).exists() ).toBe( true );
 
@@ -427,9 +427,9 @@ test( 'Escape in the reason leaves the undo, not the preview', async () => {
 	const wrapper = mountDialog();
 	await openReason( wrapper );
 
-	await wrapper.find( UNDO_PANEL + ' input' ).trigger( 'keyup', { key: 'Escape' } );
+	await wrapper.find( FOOTER_PANEL + ' input' ).trigger( 'keyup', { key: 'Escape' } );
 
-	expect( wrapper.find( UNDO_PANEL ).exists() ).toBe( false );
+	expect( wrapper.find( FOOTER_PANEL ).exists() ).toBe( false );
 	expect( wrapper.find( BAR ).exists() ).toBe( true );
 	expect( preview.close ).not.toHaveBeenCalled();
 } );
@@ -450,7 +450,7 @@ test( 'Enter in the reason undoes the edit', async () => {
 	const wrapper = mountDialog();
 	await openReason( wrapper );
 
-	await wrapper.find( UNDO_PANEL + ' input' ).trigger( 'keydown', { key: 'Enter' } );
+	await wrapper.find( FOOTER_PANEL + ' input' ).trigger( 'keydown', { key: 'Enter' } );
 	await flushPromises();
 
 	expect( postWithEditToken ).toHaveBeenCalledOnce();
@@ -467,11 +467,11 @@ test.each( [
 	const wrapper = mountDialog();
 	await openReason( wrapper );
 
-	await wrapper.find( UNDO_PANEL + ' input' ).trigger( 'keydown', { key: 'Enter', ...init } );
+	await wrapper.find( FOOTER_PANEL + ' input' ).trigger( 'keydown', { key: 'Enter', ...init } );
 	await flushPromises();
 
 	expect( postWithEditToken ).not.toHaveBeenCalled();
-	expect( wrapper.find( UNDO_PANEL ).exists() ).toBe( true );
+	expect( wrapper.find( FOOTER_PANEL ).exists() ).toBe( true );
 } );
 
 test( 'a progress bar shows while the undo is saved', async () => {
@@ -485,7 +485,7 @@ test( 'a progress bar shows while the undo is saved', async () => {
 	await openReason( wrapper );
 	expect( wrapper.findComponent( { name: 'CdxProgressBar' } ).exists() ).toBe( false );
 
-	await wrapper.findAll( UNDO_PANEL + ' button' )[ 1 ].trigger( 'click' );
+	await wrapper.findAll( FOOTER_PANEL + ' button' )[ 1 ].trigger( 'click' );
 	await flushPromises();
 
 	const bar = wrapper.findComponent( { name: 'CdxProgressBar' } );
@@ -535,4 +535,187 @@ test( 'dismissing a notice removes it', async () => {
 	await nextTick();
 
 	expect( wrapper.findComponent( { name: 'CdxMessage' } ).exists() ).toBe( false );
+} );
+
+// Thank.
+
+const THANKS_CONFIG = 'wgModeratorToolkitReviewChangesThanks';
+const THANK_CONFIRMED = 'moderatortoolkit-reviewchanges-thanks-confirmed';
+
+function enableThanks() {
+	mw.config.set( THANKS_CONFIG, { confirmationRequired: true, sendToBots: false } );
+	mw.config.set( 'wgUserName', 'Reviewer' );
+	mw.user.options.set( THANK_CONFIRMED, null );
+	mw.util.isIPAddress = vi.fn().mockReturnValue( false );
+	mw.loader.using = vi.fn().mockResolvedValue( undefined );
+	mw.Api.prototype.postWithToken = vi.fn().mockResolvedValue( {
+		result: { success: 1, recipient: 'TestUser' }
+	} );
+	mw.Api.prototype.saveOption = vi.fn().mockResolvedValue( {} );
+}
+
+afterEach( () => {
+	mw.config.set( THANKS_CONFIG, null );
+	delete mw.Api.prototype.postWithToken;
+	delete mw.Api.prototype.saveOption;
+} );
+
+test( 'offers no Thank where Thanks is not installed', () => {
+	const wrapper = mountDialog();
+
+	expect( wrapper.text() ).not.toContain( 'moderator-toolkit-review-changes-thank-button' );
+} );
+
+test( 'offers Thank beside Undo, ahead of the steps', () => {
+	enableThanks();
+	const wrapper = mountDialog();
+
+	const buttons = wrapper.findAll( BAR + ' button' );
+	// Undo, Thank, Previous, Next.
+	expect( buttons ).toHaveLength( 4 );
+	expect( buttons[ 0 ].text() ).toContain( '⧼moderator-toolkit-review-changes-undo-button⧽' );
+	expect( buttons[ 1 ].text() ).toContain( '⧼moderator-toolkit-review-changes-thank-button⧽' );
+} );
+
+test( 'offers no Thank for the reviewer\'s own edit', () => {
+	enableThanks();
+	mw.config.set( 'wgUserName', 'TestUser' );
+	const wrapper = mountDialog();
+
+	expect( wrapper.findAll( BAR + ' button' ) ).toHaveLength( 3 );
+} );
+
+test( 'the first Thank asks to confirm in place of the footer, and Cancel closes it', async () => {
+	enableThanks();
+	const wrapper = mountDialog();
+
+	await wrapper.findAll( BAR + ' button' )[ 1 ].trigger( 'click' );
+
+	expect( wrapper.find( FOOTER_PANEL ).exists() ).toBe( true );
+	expect( wrapper.find( BAR ).exists() ).toBe( false );
+	expect( wrapper.find( FOOTER_PANEL ).text() )
+		.toContain( '⧼moderator-toolkit-review-changes-thank-title⧽' );
+	expect( mw.Api.prototype.postWithToken ).not.toHaveBeenCalled();
+
+	await wrapper.findAll( FOOTER_PANEL + ' button' )[ 0 ].trigger( 'click' );
+
+	expect( wrapper.find( FOOTER_PANEL ).exists() ).toBe( false );
+	expect( wrapper.find( BAR ).exists() ).toBe( true );
+} );
+
+test( 'confirming thanks the editor, and says so', async () => {
+	enableThanks();
+	const wrapper = mountDialog();
+
+	await wrapper.findAll( BAR + ' button' )[ 1 ].trigger( 'click' );
+	await wrapper.findAll( FOOTER_PANEL + ' button' )[ 1 ].trigger( 'click' );
+	await flushPromises();
+
+	expect( mw.Api.prototype.postWithToken ).toHaveBeenCalledTimes( 1 );
+	expect( wrapper.find( FOOTER_PANEL ).exists() ).toBe( false );
+	// Thank stays, as the designs have it.
+	expect( wrapper.findAll( BAR + ' button' ) ).toHaveLength( 4 );
+
+	const message = wrapper.getComponent( { name: 'CdxMessage' } );
+	expect( message.props( 'type' ) ).toBe( 'success' );
+	expect( message.text() ).toContain( 'moderator-toolkit-review-changes-thank-success' );
+} );
+
+test( 'the Thank after the first one sends at once', async () => {
+	enableThanks();
+	mw.user.options.set( THANK_CONFIRMED, '1' );
+	const wrapper = mountDialog();
+
+	await wrapper.findAll( BAR + ' button' )[ 1 ].trigger( 'click' );
+	await flushPromises();
+
+	expect( mw.Api.prototype.postWithToken ).toHaveBeenCalledTimes( 1 );
+	expect( wrapper.find( FOOTER_PANEL ).exists() ).toBe( false );
+} );
+
+test( 'Escape in the confirmation of a thanks leaves it, not the preview', async () => {
+	enableThanks();
+	const wrapper = mountDialog();
+	await wrapper.findAll( BAR + ' button' )[ 1 ].trigger( 'click' );
+
+	await wrapper.findAll( FOOTER_PANEL + ' button' )[ 1 ].trigger( 'keyup', { key: 'Escape' } );
+
+	expect( wrapper.find( FOOTER_PANEL ).exists() ).toBe( false );
+	expect( wrapper.find( BAR ).exists() ).toBe( true );
+	expect( preview.close ).not.toHaveBeenCalled();
+} );
+
+test( 'a progress bar shows while the thanks is sent, and Escape leaves it be', async () => {
+	enableThanks();
+	let finish;
+	mw.Api.prototype.postWithToken = vi.fn().mockReturnValue( new Promise( ( resolve ) => {
+		finish = resolve;
+	} ) );
+	const wrapper = mountDialog();
+	await wrapper.findAll( BAR + ' button' )[ 1 ].trigger( 'click' );
+	expect( wrapper.findComponent( { name: 'CdxProgressBar' } ).exists() ).toBe( false );
+
+	await wrapper.findAll( FOOTER_PANEL + ' button' )[ 1 ].trigger( 'click' );
+
+	const bar = wrapper.findComponent( { name: 'CdxProgressBar' } );
+	expect( bar.exists() ).toBe( true );
+	expect( bar.find( '[role="progressbar"]' ).attributes( 'aria-label' ) )
+		.toBe( '⧼moderator-toolkit-review-changes-thank-sending⧽' );
+
+	await wrapper.find( FOOTER_PANEL ).trigger( 'keyup', { key: 'Escape' } );
+	expect( wrapper.find( FOOTER_PANEL ).exists() ).toBe( true );
+
+	finish( { result: { success: 1, recipient: 'TestUser' } } );
+	await flushPromises();
+
+	expect( wrapper.findComponent( { name: 'CdxProgressBar' } ).exists() ).toBe( false );
+	expect( wrapper.find( FOOTER_PANEL ).exists() ).toBe( false );
+} );
+
+test( 'Thank on an edit already thanked shows the note that has no dismiss button', async () => {
+	enableThanks();
+	mw.user.options.set( THANK_CONFIRMED, '1' );
+	const wrapper = mountDialog();
+
+	await wrapper.findAll( BAR + ' button' )[ 1 ].trigger( 'click' );
+	await flushPromises();
+	await wrapper.findAll( BAR + ' button' )[ 1 ].trigger( 'click' );
+
+	expect( mw.Api.prototype.postWithToken ).toHaveBeenCalledTimes( 1 );
+	const message = wrapper.getComponent( { name: 'CdxMessage' } );
+	expect( message.props( 'type' ) ).toBe( 'notice' );
+	expect( message.props( 'allowUserDismiss' ) ).toBe( false );
+	expect( message.text() ).toContain( 'moderator-toolkit-review-changes-thank-already-thanked' );
+} );
+
+test.each( [
+	[ 'thanked', 'success', true ],
+	[ 'already-thanked', 'notice', false ],
+	[ 'thank-error', 'error', true ]
+] )( 'a %s notice is a %s message', async ( type, messageType, canDismiss ) => {
+	const wrapper = mountDialog();
+
+	wrapper.vm.notice = { type, text: 'Words' };
+	await nextTick();
+
+	const message = wrapper.getComponent( { name: 'CdxMessage' } );
+	expect( message.props( 'type' ) ).toBe( messageType );
+	expect( message.props( 'allowUserDismiss' ) ).toBe( canDismiss );
+} );
+
+test( 'only one panel is open at a time', async () => {
+	enableThanks();
+	const wrapper = mountDialog();
+
+	await wrapper.findAll( BAR + ' button' )[ 1 ].trigger( 'click' );
+	expect( wrapper.findAll( FOOTER_PANEL ) ).toHaveLength( 1 );
+	expect( wrapper.find( FOOTER_PANEL + ' input' ).exists() ).toBe( false );
+
+	// The panel for Undo is reached through the shared state, as the bar that
+	// holds the button is gone while the panel for Thank is open.
+	wrapper.vm.startUndo();
+	await nextTick();
+
+	expect( wrapper.findAll( FOOTER_PANEL ) ).toHaveLength( 1 );
+	expect( wrapper.find( FOOTER_PANEL + ' input' ).exists() ).toBe( true );
 } );

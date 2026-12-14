@@ -27,6 +27,7 @@
 	},
 	"DefaultUserOptions": {
 		"moderatortoolkit-reviewchanges-personalize": true,
+		"moderatortoolkit-reviewchanges-thanks-confirmed": false,
 		"personaldashboard-eligible": false,
 		"personaldashboard-visited": false
 	},
@@ -121,7 +122,9 @@
 				"components/ListCard.vue",
 				"components/PersonalizationPanel.vue",
 				"composables/useDiffPreview.js",
+				"composables/useFooterPanel.js",
 				"composables/useReviewChangesFeed.js",
+				"composables/useThank.js",
 				"composables/useUndo.js",
 				{
 					"name": "icons.json",
@@ -133,6 +136,7 @@
 						"cdxIconNext",
 						"cdxIconNotice",
 						"cdxIconPrevious",
+						"cdxIconSpeechBubble",
 						"cdxIconUserAvatar",
 						"cdxIconUserTemporary"
 					]
@@ -158,6 +162,15 @@
 				"moderator-toolkit-review-changes-preview-previous",
 				"moderator-toolkit-review-changes-preview-title",
 				"moderator-toolkit-review-changes-preview-unavailable",
+				"moderator-toolkit-review-changes-thank-already-thanked",
+				"moderator-toolkit-review-changes-thank-button",
+				"moderator-toolkit-review-changes-thank-cancel",
+				"moderator-toolkit-review-changes-thank-description",
+				"moderator-toolkit-review-changes-thank-error",
+				"moderator-toolkit-review-changes-thank-send",
+				"moderator-toolkit-review-changes-thank-sending",
+				"moderator-toolkit-review-changes-thank-success",
+				"moderator-toolkit-review-changes-thank-title",
 				"moderator-toolkit-review-changes-undo-already-undone",
 				"moderator-toolkit-review-changes-undo-button",
 				"moderator-toolkit-review-changes-undo-cancel",
@@ -344,7 +357,8 @@
 				"ext.moderatorToolkit.reviewChanges": {
 					"class": "MediaWiki\\Extension\\ModeratorToolkit\\Modules\\ReviewChanges",
 					"services": [
-						"PersonalDashboardRevisionScoreLookup"
+						"PersonalDashboardRevisionScoreLookup",
+						"MainConfig"
 					]
 				}
 			},

@@ -8,7 +8,8 @@
  * the feed. The reader stays on the edit they undid until they step away.
  */
 
-const { ref, watch } = require( 'vue' );
+const { computed, ref, watch } = require( 'vue' );
+const { useFooterPanel } = require( './useFooterPanel.js' );
 
 // API errors that mean no undo can be made of this edit as it stands.
 const CANNOT_UNDO_CODES = [
@@ -201,28 +202,24 @@ function notifyAway( target, result ) {
  * The undo of the edit on show.
  *
  * @param {import('vue').Ref<?Object>} item The feed item on show.
+ * @param {Object} [footer] The footer state, to share with Thank.
  * @return {Object} The undo state and its controls.
  */
-function useUndo( item ) {
+function useUndo( item, footer = useFooterPanel( item ) ) {
 	// Whether the reader is writing a reason, in place of the footer.
-	const isConfirming = ref( false );
+	const isConfirming = computed( () => footer.panel.value === 'undo' );
 	const isSubmitting = ref( false );
 	const reason = ref( '' );
-	// What happened to the last undo: `{ type, text }`, or null.
-	const notice = ref( null );
+	// What happened to the last action: `{ type, text }`, or null.
+	const notice = footer.notice;
 	// Revisions that this reader has undone. Pressing Undo again on one of
 	// them need not ask for a reason first, to be told it is undone.
 	const undoneIds = new Set();
 
-	function reset() {
-		isConfirming.value = false;
+	// A reason is not the next edit's.
+	watch( () => item.value && item.value.revid, () => {
 		reason.value = '';
-		notice.value = null;
-	}
-
-	// Each edit starts clean: its reason and its notices are not the next
-	// edit's.
-	watch( () => item.value && item.value.revid, reset );
+	} );
 
 	function start() {
 		if ( item.value && undoneIds.has( item.value.revid ) ) {
@@ -231,7 +228,7 @@ function useUndo( item ) {
 		}
 
 		notice.value = null;
-		isConfirming.value = true;
+		footer.panel.value = 'undo';
 	}
 
 	function cancel() {
@@ -240,7 +237,9 @@ function useUndo( item ) {
 			return;
 		}
 
-		isConfirming.value = false;
+		if ( isConfirming.value ) {
+			footer.panel.value = null;
+		}
 		reason.value = '';
 	}
 
@@ -275,7 +274,7 @@ function useUndo( item ) {
 			return;
 		}
 
-		isConfirming.value = false;
+		footer.panel.value = null;
 		reason.value = '';
 		notice.value = result;
 	}
