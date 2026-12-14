@@ -18,5 +18,16 @@
 	"moderator-toolkit-review-changes-personalization-title": "Personalizar a revisión de cambios",
 	"moderator-toolkit-review-changes-personalization-description": "Suxire cambios relevantes en función da túa actividade de edición. [https://www.mediawiki.org/wiki/Home/Recommendations#Review_Changes Máis información].",
 	"moderator-toolkit-review-changes-show-more-aria-label": "Mostrar máis cambios para revisar",
-	"moderator-toolkit-review-changes-show-less-aria-label": "Mostrar menos cambios para revisar"
+	"moderator-toolkit-review-changes-show-less-aria-label": "Mostrar menos cambios para revisar",
+	"moderator-toolkit-review-changes-preview-previous": "Cambio anterior",
+	"moderator-toolkit-review-changes-preview-next": "Seguinte cambio",
+	"moderator-toolkit-review-changes-preview-close": "Pechar",
+	"moderator-toolkit-review-changes-preview-loading": "Cargando",
+	"moderator-toolkit-review-changes-preview-full-diff": "Ver a diferenza completa",
+	"moderator-toolkit-review-changes-preview-unavailable": "Non está dispoñible a vista previa para este cambio.",
+	"moderator-toolkit-review-changes-preview-error": "Non se puido previsualizar este cambio.",
+	"moderator-toolkit-review-changes-preview-end-title": "Non hai máis cambios.",
+	"moderator-toolkit-review-changes-preview-end-body": "Volve máis tarde para ver se hai cambios novos, explora todos os [[$1|cambios recentes]] ou volve ao $2.",
+	"moderator-toolkit-review-changes-preview-end-home": "Inicio",
+	"moderator-toolkit-review-changes-preview-title": "Diferenza: $1"
 }
