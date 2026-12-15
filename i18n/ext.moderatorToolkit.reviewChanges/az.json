@@ -1,6 +1,7 @@
 {
 	"@metadata": {
 		"authors": [
+			"Hüseynzadə",
 			"Nemoralis",
 			"Əkrəm"
 		]
@@ -9,5 +10,10 @@
 	"moderator-toolkit-review-changes-subheader-info": "Bu redaktələr digər istifadəçilər tərəfindən edilib. Yeniliklərdən xəbərdar olun və onları nəzərdən keçirərək Vikipediyanın keyfiyyətini qorumağa kömək edin.",
 	"moderator-toolkit-review-changes-footer-preamble": "[{{fullurl:Special:RecentChanges|revertrisklanguageagnostic=all}} Son dəyişikliklər səhifəsində] daha çox redaktəyə baxın.",
 	"moderator-toolkit-review-changes-list-card-aria-label": "$1 üçün fərq görünüşünü aç",
-	"moderator-toolkit-review-changes-list-card-no-comment-message": "Redaktə xülasəsi yoxdur"
+	"moderator-toolkit-review-changes-list-card-no-comment-message": "Redaktə xülasəsi yoxdur",
+	"moderator-toolkit-review-changes-preview-close": "Bağla",
+	"moderator-toolkit-review-changes-preview-loading": "Yüklənir",
+	"moderator-toolkit-review-changes-preview-full-diff": "Tam fərqə baxın",
+	"moderator-toolkit-review-changes-preview-error": "Bu dəyişikliyə ilkin baxış keçirmək mümkün olmadı.",
+	"moderator-toolkit-review-changes-preview-end-home": "Ana səhifə"
 }
