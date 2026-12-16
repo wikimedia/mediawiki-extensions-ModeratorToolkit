@@ -19,5 +19,15 @@
 	"moderator-toolkit-review-changes-personalization-title": "تخصيص مراجعة التغييرات",
 	"moderator-toolkit-review-changes-personalization-description": "يقترح تغييرات مناسبة بناءً على نشاط التحرير الخاص بك. [https://www.mediawiki.org/wiki/Home/Recommendations#Review_Changes للمزيد من المعلومات]",
 	"moderator-toolkit-review-changes-show-more-aria-label": "عرض المزيد من التغييرات للمراجعة",
-	"moderator-toolkit-review-changes-show-less-aria-label": "عرض عدد أقل من التغييرات للمراجعة"
+	"moderator-toolkit-review-changes-show-less-aria-label": "عرض عدد أقل من التغييرات للمراجعة",
+	"moderator-toolkit-review-changes-preview-previous": "التغيير السابق",
+	"moderator-toolkit-review-changes-preview-next": "التغيير التالي",
+	"moderator-toolkit-review-changes-preview-close": "إغلاق",
+	"moderator-toolkit-review-changes-preview-loading": "تحميل",
+	"moderator-toolkit-review-changes-preview-full-diff": "اطلع على الفرق الكامل",
+	"moderator-toolkit-review-changes-preview-unavailable": "لا تتوفر معاينة لهذا التغيير.",
+	"moderator-toolkit-review-changes-preview-error": "لم يكن بالإمكان معاينة هذا التغيير.",
+	"moderator-toolkit-review-changes-preview-end-title": "لا تغييرات أخرى.",
+	"moderator-toolkit-review-changes-preview-end-home": "الرئيسية",
+	"moderator-toolkit-review-changes-preview-title": "الفرق: $1"
 }
