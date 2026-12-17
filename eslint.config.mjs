@@ -1,19 +1,13 @@
 import { defineConfig, globalIgnores } from 'eslint/config';
-import { FlatCompat } from '@eslint/eslintrc';
-import js from '@eslint/js';
-
-const compat = new FlatCompat( {
-	recommendedConfig: js.configs.recommended,
-	allConfig: js.configs.all
-} );
+import wikimedia from 'eslint-config-wikimedia/flat.js';
 
 export default defineConfig( [
 	globalIgnores( [ 'coverage/', 'resources/lib/', 'vendor/' ] ),
 	{
-		extends: compat.extends(
-			'wikimedia/client/common',
-			'wikimedia/language/es2018',
-			'wikimedia/mediawiki/common'
+		extends: wikimedia(
+			'client/common',
+			'language/es2018',
+			'mediawiki/common'
 		)
 	},
 	{
@@ -36,10 +30,10 @@ export default defineConfig( [
 	},
 	{
 		files: [ '**/*.vue' ],
-		extends: compat.extends(
-			'wikimedia/vue3/common',
-			'wikimedia/language/es2018',
-			'wikimedia/mediawiki/common'
+		extends: wikimedia(
+			'vue3/common',
+			'language/es2018',
+			'mediawiki/common'
 		),
 		rules: {
 			'vue/no-undef-components': [ 'error', {
