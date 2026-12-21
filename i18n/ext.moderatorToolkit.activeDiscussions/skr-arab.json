@@ -1,0 +1,13 @@
+{
+	"@metadata": {
+		"authors": [
+			"Tauqeerkhansurani"
+		]
+	},
+	"moderator-toolkit-active-discussions-title": "فعال بحثاں",
+	"moderator-toolkit-active-discussions-latest-comment": "تازہ تبصرہ:",
+	"moderator-toolkit-active-discussions-fetch-error": "کوئی فعال بحث کائنی لبھی",
+	"moderator-toolkit-active-discussions-in-topic": "$2 وچ $1",
+	"moderator-toolkit-active-discussions-show-more-aria-label": "مزید فعال بحثاں ݙکھاؤ",
+	"moderator-toolkit-active-discussions-show-less-aria-label": "گھٹ فعال بحثاں ݙکھاؤ"
+}

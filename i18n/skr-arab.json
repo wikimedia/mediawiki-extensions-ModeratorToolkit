@@ -1,8 +1,12 @@
 {
 	"@metadata": {
 		"authors": [
-			"Saraiki"
+			"Saraiki",
+			"Tauqeerkhansurani"
 		]
 	},
-	"moderator-toolkit-link-title": "ڈیش بورڈ"
+	"moderator-toolkit-desc": "منتظماں کیتے ہک تجرباتی ڈیش بورڈ",
+	"moderator-toolkit-link-title": "ڈیش بورڈ",
+	"moderator-toolkit-specialpage-title": "{{GENDER:$1|سلام}}، {{bidi:$1}}!",
+	"tooltip-pt-personaldashboard": "{{GENDER:|تہاݙا}} ذاتی ڈیش بورڈ"
 }

@@ -1,10 +1,34 @@
 {
 	"@metadata": {
 		"authors": [
-			"Saraiki"
+			"Saraiki",
+			"Tauqeerkhansurani"
 		]
 	},
+	"moderator-toolkit-review-changes-header": "تبدیلیاں دا جائزہ گھنو",
+	"moderator-toolkit-review-changes-subheader-info": "ایہ ترمیماں ٻئے صارفین دی طرفوں کیتیاں ڳئیاں ہن۔ اپ ڈیٹ رہو تے انہاں دا جائزہ گھݨ تے Wikipedia دی معیار برقرار رکھݨ وچ مدد کرو۔",
+	"moderator-toolkit-review-changes-footer-preamble": "[{{fullurl:Special:RecentChanges|revertrisklanguageagnostic=all}} حالیہ تبدیلیاں] فیڈ وچ مزید ترمیماں ݙیکھو۔",
+	"moderator-toolkit-review-changes-list-card-aria-label": "$1 کیتے فرق منظر کھولو",
+	"moderator-toolkit-review-changes-list-card-no-comment-message": "کوئی ترمیم خلاصہ کائنی",
+	"moderator-toolkit-review-changes-empty": "کوئی تبدیلیاں نہ ملیاں",
+	"moderator-toolkit-review-changes-major-changes-label": "وݙیاں تبدیلیاں",
+	"moderator-toolkit-review-changes-high-revert-risk-label": "واپس کیتے ونڄݨ دا زیادہ خطرہ",
+	"moderator-toolkit-review-changes-menu-button-label": "تبدیلیاں دا جائزہ گھنو کیتے مزید اختیارات",
+	"moderator-toolkit-review-changes-menu-personalization": "ذاتی بݨاوݨا",
+	"moderator-toolkit-review-changes-menu-about": "تبدیلیاں دا جائزہ گھنو بارے",
+	"moderator-toolkit-review-changes-personalization-title": "تبدیلیاں دا جائزہ گھنو کوں ذاتی بݨاؤ",
+	"moderator-toolkit-review-changes-personalization-description": "تہاݙی ترمیمی سرگرمی دی بنیاد تے متعلقہ تبدیلیاں تجویز کریندا ہے۔ [https://www.mediawiki.org/wiki/Home/Recommendations#Review_Changes مزید ڄاݨو]",
+	"moderator-toolkit-review-changes-show-more-aria-label": "جائزے کیتے مزید تبدیلیاں ݙکھاؤ",
+	"moderator-toolkit-review-changes-show-less-aria-label": "جائزے کیتے گھٹ تبدیلیاں ݙکھاؤ",
+	"moderator-toolkit-review-changes-preview-previous": "پچھلی تبدیلی",
+	"moderator-toolkit-review-changes-preview-next": "اگلی تبدیلی",
 	"moderator-toolkit-review-changes-preview-close": "بند کرو",
 	"moderator-toolkit-review-changes-preview-loading": "لوڈ تھین٘دا پئے",
-	"moderator-toolkit-review-changes-preview-end-home": "گھر"
+	"moderator-toolkit-review-changes-preview-full-diff": "پورا فرق ݙیکھو",
+	"moderator-toolkit-review-changes-preview-unavailable": "ایں تبدیلی کیتے جھلک دستیاب کائنی۔",
+	"moderator-toolkit-review-changes-preview-error": "ایں تبدیلی دی جھلک نئیں ݙکھائی ونڄ سڳی۔",
+	"moderator-toolkit-review-changes-preview-end-title": "مزید تبدیلیاں کائنی۔",
+	"moderator-toolkit-review-changes-preview-end-body": "نویں تبدیلیاں کیتے بعد وچ ول جانچو، ساریاں [[$1|حالیہ تبدیلیاں]] دریافت کرو، یا $2 تے واپس ونڄو۔",
+	"moderator-toolkit-review-changes-preview-end-home": "گھر",
+	"moderator-toolkit-review-changes-preview-title": "فرق: $1"
 }

@@ -1,8 +1,16 @@
 {
 	"@metadata": {
 		"authors": [
-			"Saraiki"
+			"Saraiki",
+			"Tauqeerkhansurani"
 		]
 	},
-	"moderator-toolkit-onboarding-get-started-button": "شروع کرو"
+	"moderator-toolkit-onboarding-title": "تہاݙا ڈیش بورڈ",
+	"moderator-toolkit-onboarding-get-started-button": "شروع کرو",
+	"moderator-toolkit-onboarding-step-1-body": "تہاݙے ترمیم تجربے دی وجہ توں، اساں تہاکوں ݙوجھے شراکت داراں دے ترمیماں دا جائزہ گھنݨ وچ مدد کرݨ دی ترغیب ݙیندے ہئیں۔ ایہ مرکزی مرکز جائزے کیتے تبدیلیاں پالیسیاں تے وسائل دے نال ݙکھا کے تہاکوں ویکیپیڈیا وچ رہنمائی کریندا ہے جیہڑے تہاݙے فیصلیاں دی رہنمائی کر سڳدے ہن۔",
+	"moderator-toolkit-onboarding-step-1-alt": "ترے الگ سادہ ڈیش بورڈ پینل آلا صفحہ دی تصویر۔",
+	"moderator-toolkit-onboarding-step-2-title": "خاصیتاں",
+	"moderator-toolkit-onboarding-step-3-title": "اپݨی رائے سانجھی کرو",
+	"moderator-toolkit-onboarding-step-3-body": "اڳلے مہینیاں وچ اساں خاصیتاں کوں تہاݙی ترمیم سرگرمی دی بنیاد تے ذاتی بݨاوݨ دا منصوبہ رکھدے ہئیں۔ مہربانی کر کے اساکوں ݙسو جو تہاں ایں دوران کیا سوچیندے ہو۔ تہاݙی رائے سانجھی کرݨ کیتے، اساں صفحے دے اُتے ہک سروے لنک ݙتا ہے۔",
+	"moderator-toolkit-onboarding-step-3-alt": "سادہ ڈیش بورڈ دی تصویر جتھاں صفحے دے اُتے ہک گہرا نیلا حصہ خاصیتاں تے زور ݙیندا ہے۔"
 }

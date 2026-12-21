@@ -1,8 +1,13 @@
 {
 	"@metadata": {
 		"authors": [
-			"Saraiki"
+			"Saraiki",
+			"Tauqeerkhansurani"
 		]
 	},
+	"moderator-toolkit-impact-title": "تہاݙا اثر",
+	"moderator-toolkit-impact-thanks-sent": "شکریہ بھیڄے ڳئے",
+	"moderator-toolkit-impact-edits-reviewed": "جائزہ گھدے ڳئے ترمیماں",
+	"moderator-toolkit-impact-edits-reviewed-description": "پچھلے 30 ݙینہاں وچ واپس کیتے ڳئے ترمیماں تے بھیڄے ڳئے سارے شکریہ ڳݨیندا ہے۔",
 	"moderator-toolkit-impact-info-button": "معلومات"
 }
