@@ -30,5 +30,14 @@
 	"moderator-toolkit-review-changes-preview-end-title": "مزید تبدیلیاں کائنی۔",
 	"moderator-toolkit-review-changes-preview-end-body": "نویں تبدیلیاں کیتے بعد وچ ول جانچو، ساریاں [[$1|حالیہ تبدیلیاں]] دریافت کرو، یا $2 تے واپس ونڄو۔",
 	"moderator-toolkit-review-changes-preview-end-home": "گھر",
-	"moderator-toolkit-review-changes-preview-title": "فرق: $1"
+	"moderator-toolkit-review-changes-preview-title": "فرق: $1",
+	"moderator-toolkit-review-changes-undo-button": "واپس کرو",
+	"moderator-toolkit-review-changes-undo-saving": "محفوظ تھیندا پئے",
+	"moderator-toolkit-review-changes-undo-cancel": "منسوخ",
+	"moderator-toolkit-review-changes-undo-success": "تہاݙی ترمیم محفوظ تھی ڳئی",
+	"moderator-toolkit-review-changes-undo-already-undone": "ایہ تدوین پہلے ہی واپس کیتی ڳئی اے۔",
+	"moderator-toolkit-review-changes-thank-button": "شکریہ",
+	"moderator-toolkit-review-changes-thank-send": "'شکریہ' بھیڄو",
+	"moderator-toolkit-review-changes-thank-sending": "بھیجݨ",
+	"moderator-toolkit-review-changes-thank-cancel": "منسوخ"
 }

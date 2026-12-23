@@ -2,6 +2,7 @@
 	"@metadata": {
 		"authors": [
 			"Meno25",
+			"Micharalo",
 			"Mohammed Qays"
 		]
 	},
@@ -29,5 +30,11 @@
 	"moderator-toolkit-review-changes-preview-error": "لم يكن بالإمكان معاينة هذا التغيير.",
 	"moderator-toolkit-review-changes-preview-end-title": "لا تغييرات أخرى.",
 	"moderator-toolkit-review-changes-preview-end-home": "الرئيسية",
-	"moderator-toolkit-review-changes-preview-title": "الفرق: $1"
+	"moderator-toolkit-review-changes-preview-title": "الفرق: $1",
+	"moderator-toolkit-review-changes-undo-title": "تراجع عن تعديل",
+	"moderator-toolkit-review-changes-undo-cancel": "إلغاء",
+	"moderator-toolkit-review-changes-undo-already-undone": "هذا التعديل استرجع بالفعل",
+	"moderator-toolkit-review-changes-thank-button": "شكر",
+	"moderator-toolkit-review-changes-thank-send": "إرسال شكر",
+	"moderator-toolkit-review-changes-thank-success": "شكرت $1"
 }
