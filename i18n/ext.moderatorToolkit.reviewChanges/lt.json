@@ -1,0 +1,21 @@
+{
+	"@metadata": {
+		"authors": [
+			"Hugo.arg"
+		]
+	},
+	"moderator-toolkit-review-changes-undo-button": "Atšaukti",
+	"moderator-toolkit-review-changes-undo-title": "Atšaukti keitimą",
+	"moderator-toolkit-review-changes-undo-description": "Tai anuliuos šiame variante rodomą pakeitimą. Pateikite redagavimo anuliavimo priežastį.",
+	"moderator-toolkit-review-changes-undo-saving": "Išsaugoma",
+	"moderator-toolkit-review-changes-undo-cancel": "Nutraukti",
+	"moderator-toolkit-review-changes-undo-success": "Jūsų keitimas išsaugotas",
+	"moderator-toolkit-review-changes-undo-already-undone": "Šis keitimas jau atmestas.",
+	"moderator-toolkit-review-changes-undo-cannot-undo": "Šio redagavimo negalima atšaukti. Norėdami peržiūrėti naujausius pakeitimus, eikite į [$1 puslapio istoriją].",
+	"moderator-toolkit-review-changes-undo-error": "Redagavimo atšaukti nepavyko. $1",
+	"moderator-toolkit-review-changes-thank-button": "Padėkoti",
+	"moderator-toolkit-review-changes-thank-title": "Padėkoti viešai",
+	"moderator-toolkit-review-changes-thank-sending": "Siunčiama",
+	"moderator-toolkit-review-changes-thank-cancel": "Atšaukti",
+	"moderator-toolkit-review-changes-thank-already-thanked": "Jau padėkojote $1"
+}
