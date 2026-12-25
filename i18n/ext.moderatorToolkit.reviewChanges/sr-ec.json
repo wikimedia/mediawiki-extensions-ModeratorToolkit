@@ -5,5 +5,10 @@
 		]
 	},
 	"moderator-toolkit-review-changes-header": "Прегледај измене",
-	"moderator-toolkit-review-changes-list-card-no-comment-message": "Нема описа измене"
+	"moderator-toolkit-review-changes-list-card-no-comment-message": "Нема описа измене",
+	"moderator-toolkit-review-changes-undo-button": "Опозови",
+	"moderator-toolkit-review-changes-undo-cancel": "Откажи",
+	"moderator-toolkit-review-changes-thank-button": "Хвала",
+	"moderator-toolkit-review-changes-thank-cancel": "Откажи",
+	"moderator-toolkit-review-changes-thank-success": "Захвалил сте се $1"
 }
